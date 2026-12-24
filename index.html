@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SK Bills" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>SK Invoice Auto-Reader</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --card2:#1e293b; --line:#334155; --txt:#f1f5f9; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --warn:#dc2626; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--txt); padding-bottom: 92px; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
+    h2,h3 { margin:0; }
+    input, select, button { border-radius:10px; border:1px solid var(--line); padding:9px 11px; font-size:13px; }
+    input, select { background:#0b1120; color:var(--txt); }
+    button { background:var(--pri); color:#fff; border:none; cursor:pointer; font-weight:600; }
+    button.sec { background:var(--card2); border:1px solid var(--line); }
+    button.ok { background:var(--ok); }
+    button.warn { background:var(--warn); }
+    .mut { color:var(--mut); font-size:12px; }
+    .kpis { display:grid; grid-template-columns:repeat(4,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+    @media (max-width:760px){ .kpis { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .kpi .v { font-size:20px; font-weight:700; margin-top:4px; }
+    .grid-f { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); gap:8px; }
+    @media (max-width:900px){ .grid-f { grid-template-columns:repeat(2,1fr); } }
+    label { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--mut); }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th, td { border:1px solid var(--line); padding:6px; font-size:12px; }
+    .modal { position:fixed; inset:0; background:rgba(2,6,23,.85); display:none; align-items:center; justify-content:center; padding:10px; z-index:60; }
+    .modal.open { display:flex; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; width:100%; max-width:1180px; max-height:94vh; overflow:auto; padding:16px; }
+    .split { display:grid; grid-template-columns:0.95fr 1.45fr; gap:14px; }
+    @media (max-width:920px){ .split { grid-template-columns:1fr; } }
+    .viewer { background:#020617; border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; overflow:auto; max-height:460px; }
+    .viewer img { max-width:100%; max-height:410px; object-fit:contain; transition:transform .15s ease; }
+    .flag { background:#451a03; border:1px solid #f59e0b; color:#fde68a; padding:8px 10px; border-radius:10px; font-size:12px; margin-bottom:8px; display:none; }
+    .flag.show { display:block; }
+    .bill-row { display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--line); padding:10px 0; flex-wrap:wrap; }
+    .thumb { width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+    .mobile-bar { position:fixed; left:0; right:0; bottom:0; background:rgba(15,23,42,.96); border-top:1px solid var(--line); padding:10px 14px 18px; display:none; gap:8px; z-index:40; }
+    @media (max-width:760px){ .mobile-bar { display:flex; } .mobile-bar button, .mobile-bar label.btn { flex:1; justify-content:center; text-align:center; } }
+    label.btn { display:inline-flex; align-items:center; background:var(--ok); color:#fff; border-radius:10px; padding:9px 12px; font-weight:600; cursor:pointer; font-size:13px; }
+    input[type="file"] { display:none; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:11px; background:var(--card2); border:1px solid var(--line); }
+    .scan-overlay { position:fixed; inset:0; background:rgba(2,6,23,.88); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; z-index:100; padding:16px; }
+    .scan-overlay.show { display:flex; }
+    .scan-card { width:100%; max-width:360px; background:#0f172a; border:1px solid #38bdf8; border-radius:18px; padding:20px; text-align:center; }
+    .scan-box { position:relative; width:100%; height:170px; border-radius:12px; overflow:hidden; border:1px solid #334155; background:#020617; margin-bottom:14px; display:flex; align-items:center; justify-content:center; }
+    .scan-box img { width:100%; height:100%; object-fit:contain; opacity:.75; }
+    .scan-beam { position:absolute; left:0; right:0; height:4px; background:linear-gradient(90deg,transparent,#38bdf8,#34d399,transparent); box-shadow:0 0 16px #38bdf8; animation:scanMove 1.6s ease-in-out infinite; }
+    @keyframes scanMove { 0%{top:6%} 50%{top:90%} 100%{top:6%} }
+    .dots::after { content:''; animation:dotAnim 1.2s steps(4,end) infinite; }
+    @keyframes dotAnim { 0%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="top" style="margin-bottom:10px;">
+      <div>
+        <h2>SK Invoice Auto-Reader</h2>
+        <div class="mut" id="status">සූදානම් — Invoice ෆොටෝ එකක් තෝරන්න.</div>
+      </div>
+      <div class="row">
+        <span class="badge" id="queueBadge">Queue: 0</span>
+        <button class="sec" onclick="flushQueue()">Retry Sync</button>
+        <button class="sec" onclick="toggleCfg()">Config</button>
+      </div>
+    </div>
+
+    <div id="cfgPanel" class="card" style="background:#0b1120;margin:0;">
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="Gemini API Key" style="flex:1;min-width:220px;" />
+        <select id="modelSelect" style="min-width:210px;">
+          <option value="auto">Auto-Detect Model</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+        </select>
+        <button class="sec" onclick="detectModels(true)">Detect Model</button>
+        <input id="sheetUrl" type="url" placeholder="Google Apps Script /exec URL" style="flex:1;min-width:220px;" />
+        <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--txt);">
+          <input id="sendPhoto" type="checkbox" checked /> Upload photo to Drive
+        </label>
+        <button class="ok" onclick="saveCfg()">Save Config</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="mut">Total Invoices</div><div class="v" id="kCount">0</div></div>
+    <div class="kpi"><div class="mut">Grand Total (Rs.)</div><div class="v" id="kTotal">0.00</div></div>
+    <div class="kpi"><div class="mut">VAT Total (Rs.)</div><div class="v" id="kVat">0.00</div></div>
+    <div class="kpi"><div class="mut">Active AI Model</div><div class="v" id="kModel" style="font-size:14px;">auto</div></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label class="btn">📷 Scan / Upload Bill <input id="fileInput" type="file" accept="image/*" onchange="onFilePick(this)" /></label>
+      <button class="sec" onclick="openPopup(emptyInvoice(), '')">+ Manual Invoice</button>
+      <button class="sec" onclick="exportCsv()">Export CSV</button>
+      <input id="search" type="search" placeholder="Search supplier / invoice / PO / item..." oninput="renderList()" style="margin-left:auto;min-width:220px;" />
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:8px;">Saved Invoices</h3>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="scan-overlay" id="scanOverlay" aria-live="polite">
+  <div class="scan-card">
+    <div class="scan-box">
+      <img id="scanPreview" alt="Scanning bill" />
+      <div class="scan-beam"></div>
+    </div>
+    <div style="font-weight:700;font-size:16px;color:#38bdf8;">Scanning<span class="dots"></span></div>
+    <div class="mut" id="scanSub" style="margin-top:6px;">බිල් එක කියවමින් පවතී</div>
+  </div>
+</div>
+
+<div class="mobile-bar">
+  <label class="btn">📷 Scan Bill <input type="file" accept="image/*" onchange="onFilePick(this)" /></label>
+  <button class="sec" onclick="flushQueue()">Sync</button>
+</div>
+
+<div class="modal" id="popup">
+  <div class="box">
+    <div class="top" style="margin-bottom:10px;">
+      <h3>AI කියවපු විස්තර (Edit & Save)</h3>
+      <button class="sec" onclick="closePopup()">✕</button>
+    </div>
+    <div id="mathFlag" class="flag"></div>
+    <div class="split">
+      <div>
+        <div class="row" style="margin-bottom:6px;">
+          <button class="sec" onclick="rotImg(-90)">↺ 90°</button>
+          <button class="sec" onclick="rotImg(90)">↻ 90°</button>
+          <button class="sec" onclick="zoomImg(-0.2)">-</button>
+          <button class="sec" onclick="zoomImg(0.2)">+</button>
+          <button class="sec" onclick="resetImg()">1:1</button>
+        </div>
+        <div class="viewer"><img id="pImg" alt="Invoice" /></div>
+      </div>
+      <div>
+        <div class="grid-f">
+          <label>Invoice Date <input id="fInvDate" type="date" /></label>
+          <label>Supply Date <input id="fSupDate" type="date" /></label>
+          <label>Tax Invoice No <input id="fInvNo" type="text" /></label>
+          <label>PO No <input id="fPoNo" type="text" /></label>
+          <label>Supplier Name <input id="fSupplier" type="text" /></label>
+          <label>Supplier TIN <input id="fSupTin" type="text" /></label>
+          <label>Purchaser Name <input id="fPurchaser" type="text" /></label>
+          <label>Purchaser TIN <input id="fPurTin" type="text" /></label>
+          <label>Vehicle No <input id="fVehicle" type="text" /></label>
+          <label>Payment Mode <input id="fPayMode" type="text" /></label>
+          <label>Received By <input id="fRecvBy" type="text" /></label>
+          <label>Place of Supply <input id="fPlace" type="text" /></label>
+          <label>Subtotal (Excl. VAT) <input id="fSub" type="number" step="0.01" oninput="checkMath()" /></label>
+          <label>VAT Amount <input id="fVat" type="number" step="0.01" oninput="checkMath()" /></label>
+          <label>Grand Total <input id="fTotal" type="number" step="0.01" oninput="checkMath()" /></label>
+          <label>GRN No <input id="fGrn" type="text" /></label>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="sec" onclick="addRow()">+ Add Item</button>
+          <button class="sec" onclick="autoCalc()">Auto-Calc Totals</button>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Ref</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Amount</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end;">
+          <button class="sec" onclick="closePopup()">Cancel</button>
+          <button class="ok" onclick="saveInvoice()">Save & Sync Sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const K_CFG = 'sk_inv_cfg_v3';
+const K_DB  = 'sk_inv_db_v2';
+const K_Q   = 'sk_inv_q_v2';
+const DEFAULT_CFG = {
+  apiKey: 'AQ.Ab8RN6IENtng7W40I28mHkY8ZCRfBzfcVK0irhP9m5ZJrvk6aA',
+  modelPref: 'auto',
+  detectedModel: '',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbxx-aQqE5vSM5l1v95BV8ibgsvVPHVxWToh-I5FEb_UQncQVq_fd7MP_SvTvh5RlqAD/exec',
+  sendPhoto: true
+};
+let curImg = '', curMime = 'image/jpeg', editId = null, rot = 0, zoom = 1;
+
+const getCfg = () => ({ ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(K_CFG) || '{}') });
+const setCfg = c => localStorage.setItem(K_CFG, JSON.stringify(c));
+const getDb  = () => JSON.parse(localStorage.getItem(K_DB) || '[]');
+const setDb  = d => localStorage.setItem(K_DB, JSON.stringify(d));
+const getQ   = () => JSON.parse(localStorage.getItem(K_Q) || '[]');
+const setQ   = q => { localStorage.setItem(K_Q, JSON.stringify(q)); updateQueueBadge(); };
+const setStatus = m => document.getElementById('status').textContent = m;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function showScanning(imgUrl, subText = 'බිල් එක කියවමින් පවතී') {
+  document.getElementById('scanPreview').src = imgUrl || '';
+  document.getElementById('scanSub').textContent = subText;
+  document.getElementById('scanOverlay').classList.add('show');
+}
+function hideScanning() { document.getElementById('scanOverlay').classList.remove('show'); }
+function toggleCfg() { const el = document.getElementById('cfgPanel'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+function updateQueueBadge() { document.getElementById('queueBadge').textContent = `Queue: ${getQ().length}`; }
+function updateModelKpi() {
+  const c = getCfg();
+  document.getElementById('kModel').textContent = c.modelPref === 'auto' ? (c.detectedModel || 'auto') : c.modelPref;
+}
+
+function saveCfg() {
+  const prev = getCfg();
+  const cfg = {
+    apiKey: document.getElementById('apiKey').value.trim(),
+    modelPref: document.getElementById('modelSelect').value,
+    detectedModel: prev.detectedModel || '',
+    sheetUrl: document.getElementById('sheetUrl').value.trim(),
+    sendPhoto: document.getElementById('sendPhoto').checked
+  };
+  setCfg(cfg);
+  updateModelKpi();
+  setStatus('Config save වුණා.');
+}
+
+function emptyInvoice() {
+  return {
+    invoiceDate: new Date().toISOString().slice(0,10),
+    supplyDate: '', invoiceNo: '', poNo: '', supplier: '', supplierTin: '',
+    purchaser: '', purchaserTin: '', vehicleNo: '', paymentMode: '',
+    receivedBy: '', placeOfSupply: '', subtotal: 0, vat: 0, total: 0, grnNo: '',
+    items: [{ ref:'', desc:'', qty:1, unitPrice:0, amount:0 }]
+  };
+}
+
+function normalizeDate(v) {
+  if (!v) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m = String(v).match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (!m) return '';
+  const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+  return `${yr}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+}
+
+async function compressImage(file, maxDim = 1280, quality = 0.78) {
+  const rawUrl = await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(new Error('File read failed'));
+    r.readAsDataURL(file);
+  });
+  try {
+    const img = new Image();
+    img.src = rawUrl;
+    if (img.decode) await img.decode();
+    else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    let { width: w, height: h } = img;
+    if (w && h && Math.max(w, h) > maxDim) {
+      const s = maxDim / Math.max(w, h);
+      w = Math.round(w * s); h = Math.round(h * s);
+    }
+    const cv = document.createElement('canvas');
+    cv.width = w || 1; cv.height = h || 1;
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const out = cv.toDataURL('image/jpeg', quality);
+    cv.width = 0; cv.height = 0;
+    return { dataUrl: out, mime: 'image/jpeg' };
+  } catch (_) {
+    return { dataUrl: rawUrl, mime: file.type || 'image/jpeg' };
+  }
+}
+
+async function onFilePick(input) {
+  const file = input && input.files && input.files[0];
+  if (input) input.value = '';
+  if (!file) return;
+  editId = null;
+  let data = emptyInvoice();
+  try {
+    const comp = await compressImage(file);
+    curImg = comp.dataUrl; curMime = comp.mime;
+  } catch (e) {
+    setStatus('Photo load error: ' + e.message);
+    openPopup(data, '');
+    return;
+  }
+  const { apiKey } = getCfg();
+  if (apiKey) {
+    showScanning(curImg, 'AI Invoice එක කියවමින් පවතී');
+    setStatus('Scanning... AI Invoice එක කියවමින් පවතී.');
+    try {
+      data = await readWithGemini(apiKey, curImg, curMime);
+      setStatus('AI විස්තර ආවා — popup එකේ බලා edit කරන්න.');
+    } catch (e) {
+      setStatus('AI error: ' + e.message);
+    } finally {
+      hideScanning();
+    }
+  }
+  openPopup(data, curImg);
+}
+
+async function detectModels(showMsg = false) {
+  const apiKey = document.getElementById('apiKey').value.trim() || getCfg().apiKey;
+  if (!apiKey) { if (showMsg) setStatus('මුලින් API Key එක දාන්න.'); return []; }
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || 'ListModels failed');
+  const models = (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace(/^models\//, ''));
+  const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) || models[0] || '';
+  const cfg = getCfg(); cfg.apiKey = apiKey; cfg.detectedModel = preferred; setCfg(cfg); updateModelKpi();
+  if (showMsg) setStatus('Detected model: ' + (preferred || 'none'));
+  return models;
+}
+
+async function callGeminiModel(apiKey, model, dataUrl, mimeType) {
+  const base64 = dataUrl.split(',')[1];
+  const prompt = `Extract all invoice/bill fields as JSON only:
+{"invoiceDate":"YYYY-MM-DD","supplyDate":"YYYY-MM-DD","invoiceNo":"","poNo":"","supplier":"","supplierTin":"","purchaser":"","purchaserTin":"","vehicleNo":"","paymentMode":"","receivedBy":"","placeOfSupply":"","subtotal":0,"vat":0,"total":0,"grnNo":"","items":[{"ref":"","desc":"","qty":1,"unitPrice":0,"amount":0}]}`;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+    })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
+  return { ...emptyInvoice(), ...JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || '{}') };
+}
+
+async function readWithGemini(apiKey, dataUrl, mimeType) {
+  const cfg = getCfg();
+  const candidates = [...new Set([
+    ...(cfg.modelPref && cfg.modelPref !== 'auto' ? [cfg.modelPref] : []),
+    ...(cfg.detectedModel ? [cfg.detectedModel] : []),
+    'gemini-3.5-flash-lite',
+    'gemini-3-flash-preview'
+  ])];
+  let lastErr = null;
+  for (const m of candidates) {
+    try {
+      const res = await callGeminiModel(apiKey, m, dataUrl, mimeType);
+      cfg.detectedModel = m; setCfg(cfg); updateModelKpi();
+      return res;
+    } catch (e) {
+      lastErr = e;
+      if (/not found|no longer available|not supported/i.test(e.message)) {
+        try {
+          const list = await detectModels(false);
+          for (const dm of list.slice(0, 3)) {
+            try {
+              const res = await callGeminiModel(apiKey, dm, dataUrl, mimeType);
+              cfg.detectedModel = dm; setCfg(cfg); updateModelKpi();
+              return res;
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+    }
+  }
+  throw lastErr || new Error('No Gemini model succeeded');
+}
+
+function applyImgTransform() { document.getElementById('pImg').style.transform = `rotate(${rot}deg) scale(${zoom})`; }
+function rotImg(d) { rot = (rot + d) % 360; applyImgTransform(); }
+function zoomImg(d) { zoom = Math.max(0.5, Math.min(3, +(zoom + d).toFixed(2))); applyImgTransform(); }
+function resetImg() { rot = 0; zoom = 1; applyImgTransform(); }
+
+function openPopup(d, img) {
+  resetImg();
+  document.getElementById('pImg').src = img || '';
+  document.getElementById('fInvDate').value = normalizeDate(d.invoiceDate) || '';
+  document.getElementById('fSupDate').value = normalizeDate(d.supplyDate) || '';
+  document.getElementById('fInvNo').value = d.invoiceNo || '';
+  document.getElementById('fPoNo').value = d.poNo || '';
+  document.getElementById('fSupplier').value = d.supplier || '';
+  document.getElementById('fSupTin').value = d.supplierTin || '';
+  document.getElementById('fPurchaser').value = d.purchaser || '';
+  document.getElementById('fPurTin').value = d.purchaserTin || '';
+  document.getElementById('fVehicle').value = d.vehicleNo || '';
+  document.getElementById('fPayMode').value = d.paymentMode || '';
+  document.getElementById('fRecvBy').value = d.receivedBy || '';
+  document.getElementById('fPlace').value = d.placeOfSupply || '';
+  document.getElementById('fSub').value = d.subtotal ?? 0;
+  document.getElementById('fVat').value = d.vat ?? 0;
+  document.getElementById('fTotal').value = d.total ?? 0;
+  document.getElementById('fGrn').value = d.grnNo || '';
+  const tb = document.getElementById('rows'); tb.innerHTML = '';
+  (d.items && d.items.length ? d.items : [{}]).forEach(addRow);
+  checkMath();
+  document.getElementById('popup').classList.add('open');
+}
+const closePopup = () => document.getElementById('popup').classList.remove('open');
+
+function addRow(it = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input class="r-ref" value="${esc(it.ref||'')}" style="width:95px;" /></td>
+    <td><input class="r-desc" value="${esc(it.desc||'')}" style="width:100%;min-width:180px;" /></td>
+    <td><input class="r-qty" type="number" step="any" value="${it.qty ?? 1}" style="width:68px;" oninput="calcRow(this)" /></td>
+    <td><input class="r-up" type="number" step="any" value="${it.unitPrice ?? 0}" style="width:95px;" oninput="calcRow(this)" /></td>
+    <td><input class="r-amt" type="number" step="any" value="${it.amount ?? ((it.qty||1)*(it.unitPrice||0))}" style="width:105px;" oninput="checkMath()" /></td>
+    <td><button class="warn" onclick="this.closest('tr').remove();checkMath()">✕</button></td>
+  `;
+  document.getElementById('rows').appendChild(tr);
+}
+function calcRow(el) {
+  const tr = el.closest('tr');
+  tr.querySelector('.r-amt').value = ((parseFloat(tr.querySelector('.r-qty').value)||0) * (parseFloat(tr.querySelector('.r-up').value)||0)).toFixed(2);
+  checkMath();
+}
+function autoCalc() {
+  let sum = 0;
+  document.querySelectorAll('#rows .r-amt').forEach(i => sum += parseFloat(i.value) || 0);
+  const vat = parseFloat(document.getElementById('fVat').value) || 0;
+  document.getElementById('fSub').value = sum.toFixed(2);
+  document.getElementById('fTotal').value = (sum + vat).toFixed(2);
+  checkMath();
+}
+function checkMath() {
+  const sub = parseFloat(document.getElementById('fSub').value) || 0;
+  const vat = parseFloat(document.getElementById('fVat').value) || 0;
+  const tot = parseFloat(document.getElementById('fTotal').value) || 0;
+  const flag = document.getElementById('mathFlag');
+  if (tot > 0 && Math.abs((sub + vat) - tot) > 1) {
+    flag.textContent = `Subtotal (${sub}) + VAT (${vat}) = ${(sub+vat).toFixed(2)}, නමුත් Grand Total = ${tot}.`;
+    flag.classList.add('show');
+  } else flag.classList.remove('show');
+}
+
+async function enqueueOrSend(payload) {
+  const { sheetUrl } = getCfg();
+  if (!sheetUrl) return setStatus('Local save වුණා.');
+  try {
+    const r = await fetch(sheetUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    setStatus('Save වුණා + Google Sheet එකට sync වුණා.');
+  } catch (e) {
+    const q = getQ(); q.push(payload); setQ(q);
+    setStatus('Local save වුණා; Queue එකේ තිබේ (' + e.message + ').');
+  }
+}
+
+async function flushQueue() {
+  const { sheetUrl } = getCfg();
+  if (!sheetUrl) return setStatus('Sheet URL දාන්න.');
+  const q = getQ(); if (!q.length) return setStatus('Queue හිස්වයි.');
+  const rem = [];
+  for (const item of q) {
+    try {
+      const r = await fetch(sheetUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(item) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    } catch (_) { rem.push(item); }
+  }
+  setQ(rem);
+  setStatus(rem.length ? `Remaining in queue: ${rem.length}` : 'සියලුම bills sync වුණා!');
+}
+
+async function saveInvoice() {
+  const items = [...document.querySelectorAll('#rows tr')].map(tr => ({
+    ref: tr.querySelector('.r-ref').value.trim(),
+    desc: tr.querySelector('.r-desc').value.trim(),
+    qty: parseFloat(tr.querySelector('.r-qty').value) || 0,
+    unitPrice: parseFloat(tr.querySelector('.r-up').value) || 0,
+    amount: parseFloat(tr.querySelector('.r-amt').value) || 0
+  })).filter(x => x.desc || x.amount);
+
+  const rec = {
+    id: editId || ('INV_' + Date.now()),
+    invoiceDate: document.getElementById('fInvDate').value,
+    supplyDate: document.getElementById('fSupDate').value,
+    invoiceNo: document.getElementById('fInvNo').value.trim(),
+    poNo: document.getElementById('fPoNo').value.trim(),
+    supplier: document.getElementById('fSupplier').value.trim(),
+    supplierTin: document.getElementById('fSupTin').value.trim(),
+    purchaser: document.getElementById('fPurchaser').value.trim(),
+    purchaserTin: document.getElementById('fPurTin').value.trim(),
+    vehicleNo: document.getElementById('fVehicle').value.trim(),
+    paymentMode: document.getElementById('fPayMode').value.trim(),
+    receivedBy: document.getElementById('fRecvBy').value.trim(),
+    placeOfSupply: document.getElementById('fPlace').value.trim(),
+    subtotal: parseFloat(document.getElementById('fSub').value) || 0,
+    vat: parseFloat(document.getElementById('fVat').value) || 0,
+    total: parseFloat(document.getElementById('fTotal').value) || 0,
+    grnNo: document.getElementById('fGrn').value.trim(),
+    items, photoDataUrl: curImg, photoMimeType: curMime
+  };
+
+  const db = getDb();
+  const idx = db.findIndex(x => x.id === rec.id);
+  if (idx >= 0) db[idx] = rec; else db.unshift(rec);
+  setDb(db); renderList(); closePopup();
+
+  const { sendPhoto } = getCfg();
+  await enqueueOrSend({
+    action: 'upsert',
+    bill: {
+      id: rec.id, date: rec.invoiceDate, billNo: rec.invoiceNo,
+      supplier: rec.supplier, type: 'Tax Invoice', category: 'Materials',
+      status: rec.paymentMode || 'Credit', grnNo: rec.grnNo,
+      vehicleNo: rec.vehicleNo, total: rec.total,
+      notes: `PO:${rec.poNo} | Sub:${rec.subtotal} | VAT:${rec.vat} | Recv:${rec.receivedBy}`,
+      photoBase64: sendPhoto ? (rec.photoDataUrl || '') : '',
+      photoMimeType: rec.photoMimeType || 'image/jpeg',
+      items: rec.items.map(i => ({ name: `${i.ref} ${i.desc}`.trim(), qty: i.qty, price: i.unitPrice, total: i.amount }))
+    }
+  });
+}
+
+function editRec(id) {
+  const rec = getDb().find(x => x.id === id);
+  if (!rec) return;
+  editId = rec.id; curImg = rec.photoDataUrl || ''; curMime = rec.photoMimeType || 'image/jpeg';
+  openPopup(rec, curImg);
+}
+async function delRec(id) {
+  setDb(getDb().filter(x => x.id !== id)); renderList();
+  await enqueueOrSend({ action: 'delete', billId: id });
+}
+
+function exportCsv() {
+  const rows = getDb();
+  const hdr = ['ID','Date','Invoice_No','PO_No','Supplier','Subtotal','VAT','Total','Vehicle_No','Received_By'];
+  const lines = [hdr.join(',')].concat(rows.map(r => hdr.map(h => {
+    const map = {ID:r.id,Date:r.invoiceDate,Invoice_No:r.invoiceNo,PO_No:r.poNo,Supplier:r.supplier,Subtotal:r.subtotal,VAT:r.vat,Total:r.total,Vehicle_No:r.vehicleNo,Received_By:r.receivedBy};
+    return `"${String(map[h]??'').replace(/"/g,'""')}"`;
+  }).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8;' }));
+  a.download = 'sk_invoices.csv'; a.click();
+}
+
+function renderList() {
+  const db = getDb();
+  document.getElementById('kCount').textContent = db.length;
+  document.getElementById('kTotal').textContent = db.reduce((s,r)=>s+(+r.total||0),0).toFixed(2);
+  document.getElementById('kVat').textContent = db.reduce((s,r)=>s+(+r.vat||0),0).toFixed(2);
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const rows = db.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+  document.getElementById('list').innerHTML = rows.length ? rows.map(r => `
+    <div class="bill-row">
+      ${r.photoDataUrl ? `<img class="thumb" src="${r.photoDataUrl}" />` : ''}
+      <div style="flex:1;min-width:220px;">
+        <strong>${esc(r.supplier || '-')}</strong> — Inv: ${esc(r.invoiceNo || '-')} (PO: ${esc(r.poNo || '-')})<br>
+        <span class="mut">Date: ${esc(r.invoiceDate || '')} | Sub: ${r.subtotal} | VAT: ${r.vat} | Total: ${r.total}</span>
+      </div>
+      <button class="sec" onclick="editRec('${r.id}')">Edit</button>
+      <button class="warn" onclick="delRec('${r.id}')">Delete</button>
+    </div>
+  `).join('') : '<p class="mut">Invoices තවම නැහැ.</p>';
+}
+
+const cfg = getCfg(); setCfg(cfg);
+document.getElementById('apiKey').value = cfg.apiKey || '';
+document.getElementById('modelSelect').value = cfg.modelPref || 'auto';
+document.getElementById('sheetUrl').value = cfg.sheetUrl || '';
+document.getElementById('sendPhoto').checked = cfg.sendPhoto !== false;
+updateModelKpi(); updateQueueBadge(); renderList();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
