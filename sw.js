@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sk-invoice-app-v4';
+const CACHE_NAME = 'sk-invoice-app-v5';
 const APP_SHELL = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
