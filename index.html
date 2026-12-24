@@ -12,13 +12,13 @@
   <style>
     :root { --bg:#0b1120; --card:#111827; --card2:#1e293b; --line:#334155; --txt:#f1f5f9; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --warn:#dc2626; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--txt); padding-bottom: 92px; }
+    html, body { max-width: 100%; overflow-x: hidden; margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--txt); padding-bottom: 92px; }
     .wrap { max-width: 1220px; margin: 0 auto; padding: 14px; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
     .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
     .top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
     h2,h3 { margin:0; }
-    input, select, button { border-radius:10px; border:1px solid var(--line); padding:9px 11px; font-size:13px; }
+    input, select, button { border-radius:10px; border:1px solid var(--line); padding:9px 11px; font-size:13px; max-width:100%; }
     input, select { background:#0b1120; color:var(--txt); }
     button { background:var(--pri); color:#fff; border:none; cursor:pointer; font-weight:600; }
     button.sec { background:var(--card2); border:1px solid var(--line); }
@@ -28,10 +28,10 @@
     .kpis { display:grid; grid-template-columns:repeat(4,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
     @media (max-width:760px){ .kpis { grid-template-columns:repeat(2,1fr); } }
     .kpi { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px; }
-    .kpi .v { font-size:20px; font-weight:700; margin-top:4px; }
+    .kpi .v { font-size:20px; font-weight:700; margin-top:4px; word-break:break-word; }
     .grid-f { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); gap:8px; }
     @media (max-width:900px){ .grid-f { grid-template-columns:repeat(2,1fr); } }
-    label { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--mut); }
+    label { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--mut); min-width:0; }
     table { width:100%; border-collapse:collapse; margin-top:8px; }
     th, td { border:1px solid var(--line); padding:6px; font-size:12px; }
     .modal { position:fixed; inset:0; background:rgba(2,6,23,.85); display:none; align-items:center; justify-content:center; padding:10px; z-index:60; }
@@ -39,8 +39,8 @@
     .box { background:var(--card); border:1px solid var(--line); border-radius:14px; width:100%; max-width:1180px; max-height:94vh; overflow:auto; padding:16px; }
     .split { display:grid; grid-template-columns:0.95fr 1.45fr; gap:14px; }
     @media (max-width:920px){ .split { grid-template-columns:1fr; } }
-    .viewer { background:#020617; border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; overflow:auto; max-height:460px; }
-    .viewer img { max-width:100%; max-height:410px; object-fit:contain; transition:transform .15s ease; }
+    .viewer { background:#020617; border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; overflow:auto; max-height:460px; display:flex; align-items:center; justify-content:center; }
+    .viewer img { max-width:100%; max-height:410px; width:auto; height:auto; object-fit:contain; transition:transform .15s ease; }
     .flag { background:#451a03; border:1px solid #f59e0b; color:#fde68a; padding:8px 10px; border-radius:10px; font-size:12px; margin-bottom:8px; display:none; }
     .flag.show { display:block; }
     .bill-row { display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--line); padding:10px 0; flex-wrap:wrap; }
@@ -59,6 +59,53 @@
     @keyframes scanMove { 0%{top:6%} 50%{top:90%} 100%{top:6%} }
     .dots::after { content:''; animation:dotAnim 1.2s steps(4,end) infinite; }
     @keyframes dotAnim { 0%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} }
+
+    /* MOBILE POPUP FIX */
+    @media (max-width: 760px) {
+      .modal.open {
+        align-items: flex-start;
+        justify-content: stretch;
+        padding: 0;
+        overflow-y: auto;
+      }
+      .box {
+        width: 100%;
+        max-width: 100%;
+        max-height: none;
+        min-height: 100dvh;
+        border-radius: 0;
+        padding: 12px 12px 92px;
+      }
+      .split {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .viewer {
+        max-height: 230px;
+        overflow: hidden;
+        padding: 6px;
+      }
+      .viewer img {
+        max-width: 100%;
+        max-height: 210px;
+        width: auto;
+        height: auto;
+      }
+      .grid-f {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .box input, .box select {
+        width: 100%;
+        font-size: 15px;
+      }
+      .box table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
   </style>
 </head>
 <body>
@@ -173,7 +220,7 @@
           <button class="sec" onclick="addRow()">+ Add Item</button>
           <button class="sec" onclick="autoCalc()">Auto-Calc Totals</button>
         </div>
-        <div style="overflow:auto;">
+        <div>
           <table>
             <thead><tr><th>Ref</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Amount</th><th></th></tr></thead>
             <tbody id="rows"></tbody>
@@ -193,7 +240,7 @@ const K_CFG = 'sk_inv_cfg_v3';
 const K_DB  = 'sk_inv_db_v2';
 const K_Q   = 'sk_inv_q_v2';
 const DEFAULT_CFG = {
-  apiKey: 'AQ.Ab8RN6IENtng7W40I28mHkY8ZCRfBzfcVK0irhP9m5ZJrvk6aA',
+  apiKey: '',
   modelPref: 'auto',
   detectedModel: '',
   sheetUrl: 'https://script.google.com/macros/s/AKfycbxx-aQqE5vSM5l1v95BV8ibgsvVPHVxWToh-I5FEb_UQncQVq_fd7MP_SvTvh5RlqAD/exec',
@@ -310,6 +357,8 @@ async function onFilePick(input) {
     } finally {
       hideScanning();
     }
+  } else {
+    setStatus('Config එකේ Gemini API Key එක දාන්න.');
   }
   openPopup(data, curImg);
 }
