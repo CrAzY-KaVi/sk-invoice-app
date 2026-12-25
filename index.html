@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4f7fb" />
+  <meta name="theme-color" content="#e9eef5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bill management" />
@@ -13,27 +13,27 @@
   <title>Bill management</title>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --panel: #ffffff;
-      --panel2: #eef3f9;
-      --line: rgba(15, 23, 42, 0.10);
-      --line-strong: rgba(15, 23, 42, 0.18);
+      --bg: #e9eef5;
+      --panel: #f8fafc;
+      --panel2: #eef2f7;
+      --line: rgba(15, 23, 42, 0.12);
+      --line-strong: rgba(15, 23, 42, 0.22);
       --txt: #0f172a;
-      --mut: #64748b;
-      --brand: #15659b;
+      --mut: #475569;
+      --brand: #145c8e;
       --brand-hi: #0284c7;
-      --amber: #d97706;
-      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber: #c97a08;
+      --amber-soft: rgba(201, 122, 8, 0.14);
       --ok: #15803d;
-      --danger: #dc2626;
+      --danger: #b91c1c;
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
       background:
-        radial-gradient(820px 380px at 85% -8%, rgba(2, 132, 199, 0.12), transparent 60%),
-        radial-gradient(640px 340px at 10% 0%, rgba(217, 119, 6, 0.09), transparent 55%),
+        radial-gradient(780px 360px at 85% -8%, rgba(2, 132, 199, 0.13), transparent 60%),
+        radial-gradient(620px 320px at 12% 0%, rgba(201, 122, 8, 0.10), transparent 55%),
         var(--bg);
       color: var(--txt);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -47,18 +47,17 @@
     .hdr {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 12px 14px; border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.90);
+      background: rgba(248, 250, 252, 0.90);
       border: 1px solid var(--line);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
       backdrop-filter: blur(14px);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       animation: softIn .28s ease both;
     }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-box {
       width: 56px; height: 44px; border-radius: 11px; padding: 4px 6px; flex-shrink: 0;
-      background: #ffffff;
-      border: 1px solid var(--line-strong);
+      background: #ffffff; border: 1px solid var(--line-strong);
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
       transition: transform .2s ease;
@@ -73,105 +72,126 @@
     .sheet-btn {
       padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
       text-decoration: none; color: #065f46;
-      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(5, 150, 105, 0.28);
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(5, 150, 105, 0.30);
       display: inline-flex; align-items: center; gap: 3px;
       transition: transform .15s ease, background .18s ease;
     }
-    .sheet-btn:active { transform: scale(0.94); background: rgba(16, 185, 129, 0.22); }
+    .sheet-btn:active { transform: scale(0.94); background: rgba(16, 185, 129, 0.24); }
 
     .pill {
       padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; flex-shrink: 0;
-      background: rgba(21, 128, 61, 0.11); color: #166534; border: 1px solid rgba(21, 128, 61, 0.25);
-      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(21, 128, 61, 0.12); color: #166534; border: 1px solid rgba(21, 128, 61, 0.28);
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      transition: transform .14s ease;
     }
+    .pill:active { transform: scale(0.94); }
     .pill::before {
       content: ""; width: 6px; height: 6px; border-radius: 50%; background: #16a34a;
       animation: dotPulse 2s ease-in-out infinite;
     }
-    .pill.warn { background: var(--amber-soft); color: #92400e; border-color: rgba(217, 119, 6, 0.34); }
-    .pill.warn::before { background: #d97706; }
+    .pill.warn { background: var(--amber-soft); color: #92400e; border-color: rgba(201, 122, 8, 0.38); }
+    .pill.warn::before { background: #c97a08; }
     @keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.45;transform:scale(.82)} }
 
     .status {
-      font-size: 12px; color: #334155;
+      font-size: 12px; color: #1e293b;
       background: var(--panel); border: 1px solid var(--line);
       border-left: 3.5px solid var(--brand-hi);
-      padding: 10px 13px; border-radius: 12px; margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      padding: 10px 13px; border-radius: 12px; margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      transition: border-color .2s ease, background .2s ease;
     }
+    .status.err { border-left-color: var(--danger); background: #fef2f2; color: #7f1d1d; animation: shakeX .28s ease; }
+    .status.ok  { border-left-color: var(--ok); }
+    .status-code {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.07); color: var(--mut); cursor: pointer;
+    }
+    .status.err .status-code { background: rgba(185, 28, 28, 0.14); color: var(--danger); }
+    @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
 
-    .view { display: none; animation: fade .2s ease; }
+    .view { display: none; animation: fade .22s ease; }
     .view.active { display: block; }
-    @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes softIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
     .kpi {
-      background: linear-gradient(145deg, #ffffff 0%, #eef5fc 100%);
+      position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #f8fafc 0%, #e4edf7 100%);
       border: 1px solid var(--line-strong);
-      border-radius: 20px; padding: 18px; margin-bottom: 14px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+      border-radius: 20px; padding: 18px; margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
       transition: transform .2s ease;
     }
+    .kpi::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+      transform: translateX(-120%); animation: kpiShine 5.5s ease-in-out infinite;
+    }
+    @keyframes kpiShine { 0%,72%{transform:translateX(-120%)} 100%{transform:translateX(140%)} }
     .kpi:active { transform: scale(0.99); }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; }
     .kpi .lbl { font-size: 12px; color: var(--mut); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-    .kpi .tag { font-size: 11px; color: #b45309; background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.25); padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .kpi .tag { font-size: 11px; color: #92400e; background: var(--amber-soft); border: 1px solid rgba(201,122,8,0.28); padding: 3px 9px; border-radius: 999px; font-weight: 700; }
     .kpi .num {
       font-size: 40px; font-weight: 800; letter-spacing: -1px; margin: 8px 0 14px;
-      background: linear-gradient(135deg, #0f172a 0%, #15659b 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #145c8e 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: numPop .35s cubic-bezier(.2,.9,.25,1);
     }
+    @keyframes numPop { from { transform: scale(0.94); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .kcell { background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
-    .kcell .k { font-size: 10px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+    .kcell { background: rgba(248, 250, 252, 0.86); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .kcell .k { font-size: 10px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; }
     .kcell .v { font-size: 14px; font-weight: 700; color: var(--txt); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .scan-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      padding: 24px 16px; border-radius: 18px; cursor: pointer; margin-bottom: 12px;
-      background: rgba(255, 255, 255, 0.86);
+      padding: 23px 16px; border-radius: 18px; cursor: pointer; margin-bottom: 12px;
+      background: rgba(248, 250, 252, 0.90);
       border: 1.5px dashed rgba(2, 132, 199, 0.45);
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
       transition: transform .16s ease, border-color .18s ease, background .18s ease;
     }
-    .scan-box:active { transform: scale(0.985); background: rgba(2, 132, 199, 0.06); border-color: var(--amber); }
+    .scan-box:active { transform: scale(0.985); background: rgba(2, 132, 199, 0.07); border-color: var(--amber); }
     .scan-ic {
       width: 56px; height: 56px; border-radius: 16px; margin-bottom: 10px;
       background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.28);
       display: grid; place-items: center; font-size: 24px; color: var(--brand-hi);
-      transition: transform .25s ease;
+      animation: floatIc 3.2s ease-in-out infinite;
     }
-    .scan-box:active .scan-ic { transform: scale(1.06); }
+    @keyframes floatIc { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
     .scan-box h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: var(--txt); }
     .scan-box p { margin: 0; font-size: 12px; color: var(--mut); }
 
     .actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
     .panel h3 { margin: 0 0 10px; font-size: 14px; font-weight: 800; }
 
     input, select, button { font-family: inherit; }
     input, select {
-      width: 100%; background: #f8fafc; color: var(--txt);
+      width: 100%; background: #eef2f7; color: var(--txt);
       border: 1px solid var(--line-strong); border-radius: 10px;
       padding: 9px 10px; font-size: 13px; outline: none;
       transition: border-color .16s ease, background .16s ease;
     }
     input:focus, select:focus { border-color: var(--brand-hi); background: #ffffff; }
-    label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--mut); font-weight: 600; }
+    label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--mut); font-weight: 700; }
 
     .btn {
       border: none; border-radius: 11px; padding: 11px 13px; font-size: 13px; font-weight: 700;
       cursor: pointer; color: #fff; background: var(--brand);
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      box-shadow: 0 4px 12px rgba(21, 101, 155, 0.18);
+      box-shadow: 0 4px 12px rgba(20, 92, 142, 0.18);
       transition: transform .13s ease, filter .15s ease;
     }
     .btn:active { transform: scale(0.96); filter: brightness(1.06); }
     .btn.ok { background: var(--ok); box-shadow: 0 4px 12px rgba(21, 128, 61, 0.18); }
-    .btn.amber { background: #f59e0b; color: #0f172a; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22); }
+    .btn.amber { background: #e59a16; color: #0f172a; box-shadow: 0 4px 12px rgba(229, 154, 22, 0.22); }
     .btn.sec { background: var(--panel2); border: 1px solid var(--line-strong); color: var(--txt); box-shadow: none; }
-    .btn.danger { background: rgba(220, 38, 38, 0.10); border: 1px solid rgba(220, 38, 38, 0.28); color: #b91c1c; box-shadow: none; }
+    .btn.danger { background: rgba(185, 28, 28, 0.11); border: 1px solid rgba(185, 28, 28, 0.28); color: var(--danger); box-shadow: none; }
     .btn.sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
 
     .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
@@ -183,30 +203,51 @@
     .chip:active { transform: scale(0.95); }
     .chip.active { background: var(--brand); color: #fff; border-color: transparent; }
 
+    .sup-picks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .sup-chip {
+      padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: var(--panel2); border: 1px solid var(--line-strong); color: var(--brand); cursor: pointer;
+    }
+    .sup-chip:active { transform: scale(0.94); }
+
+    .dup-alert {
+      display: none; padding: 9px 11px; border-radius: 11px; margin-bottom: 10px;
+      background: #fffbeb; border: 1px solid rgba(201, 122, 8, 0.45); color: #92400e;
+      font-size: 12px; font-weight: 700;
+    }
+    .dup-alert.show { display: block; animation: fade .18s ease; }
+
+    .delta-hint {
+      font-size: 11px; font-weight: 700; margin-top: 6px; min-height: 16px;
+      color: var(--mut);
+    }
+    .delta-hint.warn { color: #b45309; }
+    .delta-hint.ok { color: var(--ok); }
+
     .bill-row {
       display: flex; gap: 11px; align-items: center;
       background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
       padding: 10px; margin-bottom: 9px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
       animation: fade .2s ease both;
       transition: border-color .18s ease;
     }
     .bill-row:active { border-color: var(--brand-hi); }
-    .thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; border: 1px solid var(--line); cursor: pointer; }
+    .thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #cbd5e1; flex-shrink: 0; border: 1px solid var(--line); cursor: pointer; }
     .binfo { flex: 1; min-width: 0; }
     .binfo .t { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .binfo .m { font-size: 11px; color: var(--mut); margin-top: 2px; }
     .binfo .p {
-      display: inline-block; font-size: 12px; font-weight: 800; color: #b45309;
+      display: inline-block; font-size: 12px; font-weight: 800; color: #92400e;
       background: var(--amber-soft); padding: 2px 8px; border-radius: 999px; margin-top: 4px;
     }
     .bacts { display: flex; flex-direction: column; gap: 6px; }
 
     .bnav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px);
+      background: rgba(248, 250, 252, 0.94); backdrop-filter: blur(16px);
       border-top: 1px solid var(--line);
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.07);
       display: grid; grid-template-columns: repeat(3, 1fr);
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
     }
@@ -218,7 +259,7 @@
     .ntab:active { transform: scale(0.92); }
     .ntab.active { color: var(--brand); }
     .ntab.active::after {
-      content: ""; width: 22px; height: 3px; border-radius: 999px;
+      content: ""; width: 24px; height: 3px; border-radius: 999px;
       background: linear-gradient(90deg, var(--brand-hi), var(--amber));
       position: absolute; bottom: 0;
     }
@@ -242,7 +283,7 @@
     .sheet-ftr { display: flex; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
 
     .viewer {
-      background: #f1f5f9; border: 1px solid var(--line-strong); border-radius: 12px;
+      background: #e2e8f0; border: 1px solid var(--line-strong); border-radius: 12px;
       height: 148px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px;
     }
     .viewer img { max-width: 100%; max-height: 138px; object-fit: contain; transition: transform .15s, filter .15s; }
@@ -260,7 +301,7 @@
 
     .totals-box {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: #f8fafc; border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px; margin-top: 8px;
+      background: #eef2f7; border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px; margin-top: 8px;
     }
 
     .del-box { width: 92%; max-width: 360px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px; margin: auto; text-align: center; animation: sheetUp .18s ease both; }
@@ -268,26 +309,32 @@
     .del-box p { margin: 0 0 14px; font-size: 12px; color: var(--mut); }
     .del-actions { display: flex; flex-direction: column; gap: 8px; }
 
-    /* Zoom Modal */
     .zoom-box { width: 94%; max-width: 520px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 12px; margin: auto; animation: sheetUp .18s ease both; }
-    .zoom-box img { width: 100%; max-height: 70dvh; object-fit: contain; border-radius: 12px; background: #f1f5f9; display: block; }
+    .zoom-box img { width: 100%; max-height: 70dvh; object-fit: contain; border-radius: 12px; background: #e2e8f0; display: block; }
 
-    /* Advance Light Splash Screen */
+    .diag-box {
+      margin-top: 10px; padding: 10px; border-radius: 12px;
+      background: #e2e8f0; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #0f172a;
+      max-height: 160px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Balanced Splash Screen */
     .splash {
       position: fixed; inset: 0; z-index: 120;
       display: flex; align-items: center; justify-content: center;
       background:
         radial-gradient(620px 360px at 50% 35%, rgba(2, 132, 199, 0.16), transparent 65%),
-        radial-gradient(500px 320px at 50% 70%, rgba(217, 119, 6, 0.12), transparent 65%),
-        #f4f7fb;
+        radial-gradient(500px 320px at 50% 70%, rgba(201, 122, 8, 0.12), transparent 65%),
+        #e9eef5;
       transition: opacity .45s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s;
     }
     .splash.hide { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
     .splash-core {
       position: relative; width: 236px; padding: 24px 18px; border-radius: 26px;
-      background: rgba(255, 255, 255, 0.90); border: 1px solid var(--line-strong);
+      background: rgba(248, 250, 252, 0.94); border: 1px solid var(--line-strong);
       backdrop-filter: blur(16px); text-align: center;
-      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14);
       animation: splashPop .48s cubic-bezier(.2,.9,.25,1) both;
     }
     .splash-orbit {
@@ -333,7 +380,7 @@
     .scan-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px; }
     .scan-overlay.show { display: flex; }
     .scan-card { width: 100%; max-width: 320px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px; text-align: center; }
-    .scan-frame { position: relative; height: 150px; border-radius: 12px; overflow: hidden; background: #f1f5f9; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
+    .scan-frame { position: relative; height: 150px; border-radius: 12px; overflow: hidden; background: #e2e8f0; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
     .scan-frame img { width: 100%; height: 100%; object-fit: contain; opacity: 0.9; }
     .beam { position: absolute; left: 0; right: 0; height: 2.5px; background: var(--brand-hi); box-shadow: 0 0 12px var(--brand-hi); animation: beam 1.4s ease-in-out infinite; }
     @keyframes beam { 0%{top:8%} 50%{top:90%} 100%{top:8%} }
@@ -374,11 +421,14 @@
     </div>
     <div class="hdr-right">
       <a class="sheet-btn" id="sheetBtn" href="https://docs.google.com/spreadsheets/d/1-zYJEN_UpSKLj3MeZ_EFWKoQsFxAavvOMjmCqR1Whbo/edit" target="_blank" rel="noopener">Sheet ↗</a>
-      <span class="pill" id="queueBadge">Synced</span>
+      <button class="pill" id="queueBadge" type="button" onclick="showSyncDetails()">Synced</button>
     </div>
   </div>
 
-  <div class="status" id="status">සූදානම් — Scan Bill ඔබලා බිල් එකක් ගන්න.</div>
+  <div class="status" id="status">
+    <span id="statusTxt">සූදානම් — Scan Bill ඔබලා බිල් එකක් ගන්න.</span>
+    <span class="status-code" id="statusCode" onclick="switchTab('settings')">OK</span>
+  </div>
 
   <div class="view active" id="viewHome">
     <div class="kpi">
@@ -422,6 +472,7 @@
     <div class="chips">
       <button class="chip active" data-f="all" onclick="setFilter('all', this)">All</button>
       <button class="chip" data-f="today" onclick="setFilter('today', this)">Today</button>
+      <button class="chip" data-f="month" onclick="setFilter('month', this)">This Month</button>
       <button class="chip" data-f="photo" onclick="setFilter('photo', this)">With Scan</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -456,6 +507,14 @@
         <button class="btn ok" onclick="saveCfg()">Save Settings</button>
       </div>
     </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Error Hints & Diagnostics</h3>
+        <button class="btn sec sm" onclick="clearDiag()">Clear</button>
+      </div>
+      <div class="diag-box" id="diagLog">No errors logged.</div>
+    </div>
   </div>
 </div>
 
@@ -483,6 +542,7 @@
       <button class="btn sec sm" onclick="closePopup()">✕</button>
     </div>
     <div class="sheet-body">
+      <div class="dup-alert" id="dupAlert"></div>
       <div class="viewer"><img id="pImg" alt="Invoice scan" /></div>
       <div class="vtools">
         <button class="btn sec sm" onclick="rotImg(-90)">↺</button>
@@ -493,10 +553,13 @@
       </div>
 
       <div class="fgrid">
-        <label class="fld full">1. Supplier Name <input id="fSupplier" type="text" /></label>
-        <label class="fld">2. Invoice No <input id="fInvNo" type="text" /></label>
+        <label class="fld full">1. Supplier Name
+          <input id="fSupplier" type="text" oninput="checkDupAndDelta()" />
+          <div class="sup-picks" id="supPicks"></div>
+        </label>
+        <label class="fld">2. Invoice No <input id="fInvNo" type="text" oninput="checkDupAndDelta()" /></label>
         <label class="fld">3. Date <input id="fDate" type="date" /></label>
-        <label class="fld full">4. PO No <input id="fPoNo" type="text" /></label>
+        <label class="fld full">4. PO No <input id="fPoNo" type="text" oninput="checkDupAndDelta()" /></label>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;">
@@ -510,15 +573,16 @@
 
       <div class="totals-box">
         <label class="fld">Total Discount
-          <input id="fTotalDisc" type="number" step="0.01" value="0" />
+          <input id="fTotalDisc" type="number" step="0.01" value="0" oninput="checkDupAndDelta()" />
         </label>
         <label class="fld">Total VAT
-          <input id="fTotalVat" type="number" step="0.01" value="0" />
+          <input id="fTotalVat" type="number" step="0.01" value="0" oninput="checkDupAndDelta()" />
         </label>
         <label class="fld">Total Price
-          <input id="fTotalPrice" type="number" step="0.01" value="0" style="font-weight:800;color:#15803d;" />
+          <input id="fTotalPrice" type="number" step="0.01" value="0" style="font-weight:800;color:#15803d;" oninput="checkDupAndDelta()" />
         </label>
       </div>
+      <div class="delta-hint" id="deltaHint"></div>
     </div>
     <div class="sheet-ftr">
       <button class="btn sec" style="flex:1;" onclick="closePopup()">Cancel</button>
@@ -553,6 +617,7 @@
 const K_CFG = 'sk_inv_cfg_v6';
 const K_DB  = 'sk_inv_db_v5';
 const K_Q   = 'sk_inv_q_v5';
+const K_META = 'sk_inv_meta_v1';
 const SHEET_ID = '1-zYJEN_UpSKLj3MeZ_EFWKoQsFxAavvOMjmCqR1Whbo';
 const DEFAULT_CFG = {
   apiKey: '',
@@ -562,6 +627,7 @@ const DEFAULT_CFG = {
   sendPhoto: true
 };
 let curImg = '', curMime = 'image/jpeg', editId = null, delTargetId = null, rot = 0, scanMode = 'orig', activeFilter = 'all';
+const diagEntries = [];
 
 const getCfg = () => ({ ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(K_CFG) || '{}') });
 const setCfg = c => localStorage.setItem(K_CFG, JSON.stringify(c));
@@ -569,8 +635,44 @@ const getDb  = () => JSON.parse(localStorage.getItem(K_DB) || '[]');
 const setDb  = d => localStorage.setItem(K_DB, JSON.stringify(d));
 const getQ   = () => JSON.parse(localStorage.getItem(K_Q) || '[]');
 const setQ   = q => { localStorage.setItem(K_Q, JSON.stringify(q)); updateQueueBadge(); };
-const setStatus = m => document.getElementById('status').textContent = m;
+const getMeta = () => JSON.parse(localStorage.getItem(K_META) || '{"lastSync":""}');
+const setMeta = m => localStorage.setItem(K_META, JSON.stringify(m));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function logDiag(code, where, msg) {
+  const ts = new Date().toTimeString().slice(0, 8);
+  diagEntries.unshift(`[${ts}] ${code} @ ${where}: ${msg}`);
+  if (diagEntries.length > 30) diagEntries.pop();
+  const box = document.getElementById('diagLog');
+  if (box) box.textContent = diagEntries.join('\n');
+}
+function clearDiag() {
+  diagEntries.length = 0;
+  const box = document.getElementById('diagLog');
+  if (box) box.textContent = 'No errors logged.';
+}
+function setStatus(msg, type = 'info', code = 'OK', where = 'app') {
+  const box = document.getElementById('status');
+  const txt = document.getElementById('statusTxt');
+  const badge = document.getElementById('statusCode');
+  box.classList.remove('err', 'ok');
+  if (type === 'err') {
+    box.classList.add('err');
+    logDiag(code, where, msg);
+  } else if (type === 'ok') {
+    box.classList.add('ok');
+  }
+  txt.textContent = msg;
+  badge.textContent = code;
+}
+
+window.addEventListener('error', ev => {
+  setStatus(`${ev.message || 'Script error'} (line ${ev.lineno || '?'})`, 'err', 'E-JS-01', 'window.onerror');
+});
+window.addEventListener('unhandledrejection', ev => {
+  const reason = ev.reason?.message || String(ev.reason || 'Promise rejected');
+  setStatus(reason, 'err', 'E-JS-02', 'promise');
+});
 
 function switchTab(name) {
   ['home','history','settings'].forEach(t => {
@@ -601,21 +703,33 @@ function updateQueueBadge() {
   el.textContent = n ? `Queue: ${n}` : 'Synced';
   el.classList.toggle('warn', n > 0);
 }
+function showSyncDetails() {
+  const q = getQ();
+  const meta = getMeta();
+  const last = meta.lastSync ? `Last sync: ${meta.lastSync}` : 'Last sync: never';
+  if (!q.length) return setStatus(`${last} · Queue empty.`, 'ok', 'SYNC', 'queueBadge');
+  const names = q.map(x => x.bill?.supplier || x.billId || 'Bill').slice(0, 3).join(', ');
+  setStatus(`${last} · Pending (${q.length}): ${names}`, 'info', 'E-Q-01', 'flushQueue');
+}
 function updateModelKpi() {
   const c = getCfg();
   document.getElementById('kModel').textContent = c.modelPref === 'auto' ? (c.detectedModel || 'auto') : c.modelPref;
 }
 function saveCfg() {
   const prev = getCfg();
+  const sheetUrl = document.getElementById('sheetUrl').value.trim();
+  if (sheetUrl && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(sheetUrl)) {
+    return setStatus('Apps Script URL එක /exec වලින් අවසන් විය යුතුයි.', 'err', 'E-CFG-01', 'saveCfg');
+  }
   setCfg({
     apiKey: document.getElementById('apiKey').value.trim(),
     modelPref: document.getElementById('modelSelect').value,
     detectedModel: prev.detectedModel || '',
-    sheetUrl: document.getElementById('sheetUrl').value.trim(),
+    sheetUrl,
     sendPhoto: document.getElementById('sendPhoto').checked
   });
   updateModelKpi();
-  setStatus('Settings saved.');
+  setStatus('Settings saved.', 'ok', 'SAVED', 'saveCfg');
 }
 
 function emptyInvoice() {
@@ -663,32 +777,41 @@ async function onFilePick(input) {
   try {
     const comp = await compressAndScanImage(file, 'orig');
     curImg = comp.dataUrl; curMime = comp.mime;
-  } catch (e) { setStatus('Photo load error: ' + e.message); openPopup(data, ''); return; }
+  } catch (e) {
+    setStatus('Photo load error: ' + e.message, 'err', 'E-IMG-01', 'compressAndScanImage');
+    openPopup(data, '');
+    return;
+  }
 
   const { apiKey } = getCfg();
   if (apiKey) {
     showScanning(curImg);
     try {
       data = await readWithGemini(apiKey, curImg, curMime);
-      setStatus('Scan complete — verify items & totals before saving.');
-    } catch (e) { setStatus('AI error: ' + e.message); }
-    finally { hideScanning(); }
+      setStatus('Scan complete — verify items & totals before saving.', 'ok', 'AI-OK', 'readWithGemini');
+    } catch (e) {
+      setStatus('AI error: ' + e.message + ' (Check API Key / Model in Settings)', 'err', 'E-AI-01', 'readWithGemini');
+    } finally { hideScanning(); }
   } else {
-    setStatus('Add Gemini API Key in Settings.');
+    setStatus('Add Gemini API Key in Settings.', 'err', 'E-CFG-02', 'onFilePick');
   }
   openPopup(data, curImg);
 }
 
 async function detectModels(showMsg = false) {
   const apiKey = document.getElementById('apiKey').value.trim() || getCfg().apiKey;
-  if (!apiKey) { if (showMsg) setStatus('Enter API Key first.'); return []; }
+  if (!apiKey) { if (showMsg) setStatus('Enter API Key first.', 'err', 'E-CFG-02', 'detectModels'); return []; }
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
   const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || 'ListModels failed');
+  if (!r.ok) {
+    const msg = j.error?.message || 'ListModels failed';
+    if (showMsg) setStatus(msg, 'err', 'E-AI-02', 'detectModels');
+    throw new Error(msg);
+  }
   const models = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
   const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) || models[0] || '';
   const cfg = getCfg(); cfg.apiKey = apiKey; cfg.detectedModel = preferred; setCfg(cfg); updateModelKpi();
-  if (showMsg) setStatus('Detected model: ' + (preferred || 'none'));
+  if (showMsg) setStatus('Detected model: ' + (preferred || 'none'), 'ok', 'AI-OK', 'detectModels');
   return models;
 }
 
@@ -753,6 +876,60 @@ function renumberItems() {
   });
 }
 
+function renderSupplierPicks() {
+  const box = document.getElementById('supPicks');
+  const freq = {};
+  for (const r of getDb()) {
+    const s = (r.supplier || '').trim();
+    if (s) freq[s] = (freq[s] || 0) + 1;
+  }
+  const top = Object.entries(freq).sort((a,b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  box.innerHTML = top.map(s => `<button type="button" class="sup-chip" onclick="pickSupplier('${esc(s)}')">${esc(s)}</button>`).join('');
+}
+function pickSupplier(name) {
+  document.getElementById('fSupplier').value = name;
+  checkDupAndDelta();
+}
+
+function checkDupAndDelta() {
+  const sup = (document.getElementById('fSupplier').value || '').trim().toLowerCase();
+  const inv = (document.getElementById('fInvNo').value || '').trim().toLowerCase();
+  const po  = (document.getElementById('fPoNo').value || '').trim().toLowerCase();
+  const dupEl = document.getElementById('dupAlert');
+
+  const hit = getDb().find(r => {
+    if (editId && r.id === editId) return false;
+    const rSup = (r.supplier || '').trim().toLowerCase();
+    const rInv = (r.invoiceNo || '').trim().toLowerCase();
+    const rPo  = (r.poNo || '').trim().toLowerCase();
+    return (inv && rInv === inv && (!sup || rSup === sup)) || (po && rPo === po && sup && rSup === sup);
+  });
+  if (hit) {
+    dupEl.textContent = `⚠ Duplicate hint: "${hit.supplier || 'Bill'}" (${hit.invoiceNo || hit.poNo}) කලින් save වෙලා තියෙනවා.`;
+    dupEl.classList.add('show');
+  } else {
+    dupEl.classList.remove('show');
+  }
+
+  let amt = 0;
+  document.querySelectorAll('#rows .item-card').forEach(c => {
+    amt += parseFloat(c.querySelector('.r-amt').value) || 0;
+  });
+  const disc = parseFloat(document.getElementById('fTotalDisc').value) || 0;
+  const vat  = parseFloat(document.getElementById('fTotalVat').value) || 0;
+  const tot  = parseFloat(document.getElementById('fTotalPrice').value) || 0;
+  const expected = amt - disc + vat;
+  const diff = tot - expected;
+  const dEl = document.getElementById('deltaHint');
+  if (Math.abs(diff) < 0.05) {
+    dEl.textContent = '✓ Items & totals match';
+    dEl.className = 'delta-hint ok';
+  } else {
+    dEl.textContent = `Δ Rs. ${diff.toFixed(2)} (Items calc: Rs. ${expected.toFixed(2)})`;
+    dEl.className = 'delta-hint warn';
+  }
+}
+
 function openPopup(d, img) {
   rot = 0; scanMode = 'orig'; applyViewer();
   document.getElementById('pImg').src = img || '';
@@ -765,6 +942,8 @@ function openPopup(d, img) {
   document.getElementById('fTotalPrice').value = d.totalPrice ?? d.total ?? 0;
   const box = document.getElementById('rows'); box.innerHTML = '';
   (d.items && d.items.length ? d.items : [{}]).forEach(addRow);
+  renderSupplierPicks();
+  checkDupAndDelta();
   document.getElementById('popup').classList.add('open');
 }
 const closePopup = () => document.getElementById('popup').classList.remove('open');
@@ -779,12 +958,12 @@ function addRow(it = {}) {
     <div class="item-top">
       <span class="item-num">Item 01</span>
       <input class="r-name" placeholder="Item name" value="${esc(it.name || it.desc || '')}" style="flex:1;" />
-      <button class="btn danger sm" onclick="this.closest('.item-card').remove();renumberItems()">✕</button>
+      <button class="btn danger sm" onclick="this.closest('.item-card').remove();renumberItems();checkDupAndDelta()">✕</button>
     </div>
     <div class="item-grid">
       <label class="fld">Qty <input class="r-qty" type="number" step="any" value="${qty}" oninput="calcRow(this)" /></label>
       <label class="fld">Unit Price <input class="r-up" type="number" step="any" value="${up}" oninput="calcRow(this)" /></label>
-      <label class="fld">Amount <input class="r-amt" type="number" step="any" value="${amt}" /></label>
+      <label class="fld">Amount <input class="r-amt" type="number" step="any" value="${amt}" oninput="checkDupAndDelta()" /></label>
       <label class="fld">Discount <input class="r-disc" type="number" step="any" value="${it.discount ?? 0}" /></label>
       <label class="fld">VAT <input class="r-vat" type="number" step="any" value="${it.vat ?? 0}" /></label>
     </div>
@@ -797,6 +976,7 @@ function calcRow(el) {
   const q = parseFloat(card.querySelector('.r-qty').value) || 0;
   const u = parseFloat(card.querySelector('.r-up').value) || 0;
   card.querySelector('.r-amt').value = (q * u).toFixed(2);
+  checkDupAndDelta();
 }
 function autoCalc() {
   let amt = 0, disc = 0, vat = 0;
@@ -808,6 +988,7 @@ function autoCalc() {
   document.getElementById('fTotalDisc').value = disc.toFixed(2);
   document.getElementById('fTotalVat').value = vat.toFixed(2);
   document.getElementById('fTotalPrice').value = (amt - disc + vat).toFixed(2);
+  checkDupAndDelta();
 }
 
 async function postToSheet(sheetUrl, payload) {
@@ -829,20 +1010,21 @@ async function postToSheet(sheetUrl, payload) {
 
 async function enqueueOrSend(payload) {
   const { sheetUrl } = getCfg();
-  if (!sheetUrl) return setStatus('Saved locally.');
+  if (!sheetUrl) return setStatus('Saved locally (Sheet URL missing).', 'info', 'LOCAL', 'enqueueOrSend');
   try {
     await postToSheet(sheetUrl, payload);
-    setStatus('Saved & synced to Google Sheet.');
+    setMeta({ lastSync: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+    setStatus('Saved & synced to Google Sheet.', 'ok', 'SYNC', 'postToSheet');
   } catch (err) {
     const q = getQ(); q.push(payload); setQ(q);
-    setStatus('Queued for sync: ' + err.message);
+    setStatus('Queued for sync: ' + err.message, 'err', 'E-SH-02', 'postToSheet');
   }
 }
 
 async function flushQueue() {
   const { sheetUrl } = getCfg();
-  if (!sheetUrl) return setStatus('Set Sheet URL in Settings.');
-  const q = getQ(); if (!q.length) return setStatus('All bills synced.');
+  if (!sheetUrl) return setStatus('Set Sheet URL in Settings.', 'err', 'E-CFG-01', 'flushQueue');
+  const q = getQ(); if (!q.length) return setStatus('All bills synced.', 'ok', 'SYNC', 'flushQueue');
   const rem = [];
   let lastErr = '';
   for (const item of q) {
@@ -850,7 +1032,8 @@ async function flushQueue() {
     catch (err) { rem.push(item); lastErr = err.message; }
   }
   setQ(rem);
-  setStatus(rem.length ? `Remaining in queue: ${rem.length} (${lastErr})` : 'All bills synced.');
+  if (!rem.length) setMeta({ lastSync: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+  setStatus(rem.length ? `Remaining in queue: ${rem.length} (${lastErr})` : 'All bills synced.', rem.length ? 'err' : 'ok', rem.length ? 'E-SH-02' : 'SYNC', 'flushQueue');
 }
 
 async function saveInvoice() {
@@ -915,7 +1098,7 @@ async function confirmDelete(deleteSheet) {
   const id = delTargetId; closeDelModal();
   setDb(getDb().filter(x => x.id !== id)); renderList();
   if (deleteSheet) await enqueueOrSend({ action: 'delete', billId: id });
-  else setStatus('Removed from phone only.');
+  else setStatus('Removed from phone only.', 'info', 'DEL', 'confirmDelete');
 }
 
 function exportExcelCsv() {
@@ -950,6 +1133,7 @@ function exportExcelCsv() {
 function renderList() {
   const db = getDb();
   const today = new Date().toISOString().slice(0,10);
+  const ym = today.slice(0, 7);
   const todayCnt = db.filter(r => (r.savedAt || r.date) === today).length;
   const photoCnt = db.filter(r => !!r.photoDataUrl).length;
 
@@ -960,7 +1144,9 @@ function renderList() {
 
   const q = (document.getElementById('search').value || '').toLowerCase();
   const rows = db.filter(r => {
+    const dt = r.date || r.savedAt || '';
     if (activeFilter === 'today' && (r.savedAt || r.date) !== today) return false;
+    if (activeFilter === 'month' && !dt.startsWith(ym)) return false;
     if (activeFilter === 'photo' && !r.photoDataUrl) return false;
     return !q || JSON.stringify(r).toLowerCase().includes(q);
   });
