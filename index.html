@@ -1,839 +1,963 @@
-<!doctype html>
-<html lang="si">
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1220" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bill management" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="apple-touch-icon" href="./logo.png" />
-  <title>Bill management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>SENARATH · Storekeeper AI — Bill Management</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111b2e;
-      --panel2: #17243d;
-      --line: rgba(148, 163, 184, 0.16);
-      --line-strong: rgba(148, 163, 184, 0.28);
-      --txt: #f1f5f9;
-      --mut: #94a3b8;
-      --brand: #1d6fa5;
-      --brand-hi: #38bdf8;
-      --amber: #e5a93c;
-      --ok: #16a34a;
-      --danger: #dc2626;
-      --radius: 16px;
+      --bg: #070c17;
+      --bg-2: #0d1526;
+      --surface: rgba(17, 26, 46, 0.78);
+      --surface-strong: #121d34;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 18px;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     html, body {
-      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient next-level backdrop */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
       background:
-        radial-gradient(900px 420px at 80% -10%, rgba(29, 111, 165, 0.22), transparent 60%),
-        radial-gradient(700px 360px at 10% 0%, rgba(229, 169, 60, 0.10), transparent 55%),
-        var(--bg);
-      color: var(--txt);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-      font-variant-numeric: tabular-nums;
-      min-height: 100dvh;
+        radial-gradient(650px 380px at 12% -5%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(600px 420px at 92% 8%, rgba(129, 140, 248, 0.16), transparent 65%),
+        linear-gradient(180deg, #070c17 0%, #0a1222 100%);
     }
-    body { padding: env(safe-area-inset-top) 0 92px; }
 
-    .app { max-width: 880px; margin: 0 auto; padding: 14px; }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+    }
 
-    .hdr {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 14px; border-radius: var(--radius);
-      background: rgba(17, 27, 46, 0.88);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(14px);
-      margin-bottom: 14px;
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      animation: fadeDown 0.45s cubic-bezier(.2,.8,.2,1) both;
     }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .logo-box {
-      width: 56px; height: 44px; border-radius: 11px; padding: 4px 6px; flex-shrink: 0;
-      background: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .logo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .title-wrap { min-width: 0; }
-    .hdr h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hdr .sub { font-size: 11px; color: var(--amber); font-weight: 600; letter-spacing: 0.3px; margin-top: 1px; }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #04101f;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+      transition: transform 0.25s ease;
+    }
+    .logo:hover { transform: rotate(-4deg) scale(1.05); }
+
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
 
     .pill {
-      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; flex-shrink: 0;
-      background: rgba(22, 163, 74, 0.15); color: #86efac; border: 1px solid rgba(22, 163, 74, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
     }
-    .pill.warn { background: rgba(229, 169, 60, 0.16); color: #fcd34d; border-color: rgba(229, 169, 60, 0.38); }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulse 2s infinite;
+    }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+    .dot.off { background: var(--err); box-shadow: 0 0 10px var(--err); animation: none; }
 
-    .status {
-      font-size: 12px; color: #cbd5e1;
-      background: var(--panel); border: 1px solid var(--line);
-      border-left: 3px solid var(--brand-hi);
-      padding: 10px 13px; border-radius: 12px; margin-bottom: 14px;
+    button, .btn-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:hover, .btn-link:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(51, 65, 85, 0.85);
+    }
+    button:active, .btn-link:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.28);
+    }
+    .btn-sheet {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18));
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fecaca;
     }
 
-    .view { display: none; animation: fade .18s ease; }
-    .view.active { display: block; }
-    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    /* KPI Strip */
+    .kpis {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .kpi {
-      background: linear-gradient(145deg, #13223b 0%, #0f1a2e 100%);
-      border: 1px solid var(--line-strong);
-      border-radius: 20px; padding: 18px; margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
-    .kpi .lbl { font-size: 12px; color: var(--mut); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
-    .kpi .tag { font-size: 11px; color: var(--amber); background: rgba(229,169,60,0.12); border: 1px solid rgba(229,169,60,0.28); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
-    .kpi .num { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin: 8px 0 14px; color: #ffffff; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .kcell { background: rgba(11, 18, 32, 0.62); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
-    .kcell .k { font-size: 10px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.4px; }
-    .kcell .v { font-size: 14px; font-weight: 700; color: var(--txt); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.35); }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi .val { margin-top: 4px; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
+    /* Tabs */
+    .tabs {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.24));
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+    }
+
+    .panel {
+      display: none;
+      margin-top: 14px;
+      animation: fadeUp 0.28s ease both;
+    }
+    .panel.active { display: block; }
+
+    .card {
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 12, 23, 0.78);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Scan Preview with Laser Animation */
     .scan-box {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      padding: 24px 16px; border-radius: 18px; cursor: pointer; margin-bottom: 12px;
-      background: rgba(17, 27, 46, 0.72);
-      border: 1.5px dashed rgba(56, 189, 248, 0.45);
-      transition: border-color .15s, background .15s;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(2, 6, 23, 0.7);
+      min-height: 190px;
+      display: grid;
+      place-items: center;
     }
-    .scan-box:active { background: rgba(29, 111, 165, 0.16); border-color: var(--amber); }
-    .scan-ic {
-      width: 56px; height: 56px; border-radius: 16px; margin-bottom: 10px;
-      background: rgba(29, 111, 165, 0.22); border: 1px solid rgba(56, 189, 248, 0.35);
-      display: grid; place-items: center; font-size: 24px; color: var(--brand-hi);
+    .scan-box img { max-width: 100%; max-height: 300px; object-fit: contain; display: block; }
+    .laser {
+      position: absolute;
+      left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a5f3fc, transparent);
+      box-shadow: 0 0 18px #38bdf8;
+      display: none;
+      animation: scanSweep 2.1s ease-in-out infinite;
     }
-    .scan-box h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
-    .scan-box p { margin: 0; font-size: 12px; color: var(--mut); }
+    .scanning .laser { display: block; }
 
-    .actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
-    .panel h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
-
-    input, select, button { font-family: inherit; }
-    input, select {
-      width: 100%; background: #09101d; color: var(--txt);
-      border: 1px solid var(--line-strong); border-radius: 10px;
-      padding: 9px 10px; font-size: 13px; outline: none;
+    /* Filter chips */
+    .seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .seg button.on {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
     }
-    input:focus, select:focus { border-color: var(--brand-hi); }
-    label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--mut); font-weight: 500; }
 
-    .btn {
-      border: none; border-radius: 11px; padding: 11px 13px; font-size: 13px; font-weight: 600;
-      cursor: pointer; color: #fff; background: var(--brand);
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn.ok { background: var(--ok); }
-    .btn.amber { background: var(--amber); color: #0b1220; font-weight: 700; }
-    .btn.sec { background: var(--panel2); border: 1px solid var(--line-strong); color: var(--txt); }
-    .btn.danger { background: rgba(220, 38, 38, 0.16); border: 1px solid rgba(220, 38, 38, 0.38); color: #fca5a5; }
-    .btn.sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    /* Items Table */
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: rgba(15, 23, 42, 0.9); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
 
-    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
-    .chip {
-      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
-      background: var(--panel); border: 1px solid var(--line); color: var(--mut); cursor: pointer;
+    /* History Cards */
+    .bill-item {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(11, 19, 36, 0.72);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      transition: transform 0.18s ease, border-color 0.2s ease;
     }
-    .chip.active { background: var(--brand); color: #fff; border-color: transparent; }
+    .bill-item:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.4); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    .badge.warn { background: rgba(245, 158, 11, 0.14); color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
 
-    .bill-row {
-      display: flex; gap: 11px; align-items: center;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-      padding: 10px; margin-bottom: 9px;
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
-    .thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #060a12; flex-shrink: 0; border: 1px solid var(--line); }
-    .binfo { flex: 1; min-width: 0; }
-    .binfo .t { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .binfo .m { font-size: 11px; color: var(--mut); margin-top: 2px; }
-    .binfo .p { font-size: 12px; font-weight: 700; color: var(--amber); margin-top: 3px; }
-    .bacts { display: flex; flex-direction: column; gap: 6px; }
-
-    .bnav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(11, 18, 32, 0.94); backdrop-filter: blur(16px);
-      border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    }
-    .ntab {
-      background: none; border: none; color: var(--mut); font-size: 11px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; cursor: pointer;
-    }
-    .ntab.active { color: var(--amber); }
-
+    .modal-backdrop.open { display: flex; }
     .modal {
-      position: fixed; inset: 0; z-index: 70; display: none;
-      background: rgba(2, 6, 15, 0.8); backdrop-filter: blur(4px);
-      align-items: flex-end; justify-content: center;
-    }
-    .modal.open { display: flex; }
-    .sheet {
-      width: 100%; max-width: 560px; max-height: 90dvh;
-      background: var(--panel); border-top: 1px solid var(--line-strong);
-      border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .sheet-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-    .sheet-hdr h3 { margin: 0; font-size: 15px; font-weight: 700; }
-    .sheet-body { padding: 12px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
-    .sheet-ftr { display: flex; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
-
-    .viewer {
-      background: #060a12; border: 1px solid var(--line); border-radius: 12px;
-      height: 148px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px;
-    }
-    .viewer img { max-width: 100%; max-height: 138px; object-fit: contain; transition: transform .15s, filter .15s; }
-    .viewer img.scan-bw, .thumb.scan-bw { filter: grayscale(1) contrast(1.55) brightness(1.08); }
-    .viewer img.scan-hi { filter: contrast(1.35) saturate(1.1); }
-    .vtools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
-
-    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .fgrid .full { grid-column: 1 / -1; }
-
-    .item-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 9px; margin-bottom: 8px; }
-    .item-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .item-num { font-size: 11px; font-weight: 700; color: var(--amber); flex-shrink: 0; }
-    .item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-
-    .totals-box {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: #09101d; border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px; margin-top: 8px;
+      width: 100%; max-width: 640px; max-height: 88vh; overflow: auto;
+      border-radius: 20px; padding: 18px;
+      background: var(--surface-strong); border: 1px solid var(--border);
+      animation: popIn 0.22s cubic-bezier(.2,.8,.2,1) both;
     }
 
-    .del-box { width: 92%; max-width: 360px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px; margin: auto; text-align: center; }
-    .del-box h3 { margin: 0 0 6px; font-size: 16px; }
-    .del-box p { margin: 0 0 14px; font-size: 12px; color: var(--mut); }
-    .del-actions { display: flex; flex-direction: column; gap: 8px; }
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; z-index: 90;
+      transform: translate(-50%, 24px);
+      opacity: 0; pointer-events: none;
+      padding: 11px 16px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #f8fafc; font-size: 13px; font-weight: 650;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .scan-overlay { position: fixed; inset: 0; background: rgba(2,6,15,.9); display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px; }
-    .scan-overlay.show { display: flex; }
-    .scan-card { width: 100%; max-width: 320px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px; text-align: center; }
-    .scan-frame { position: relative; height: 150px; border-radius: 12px; overflow: hidden; background: #060a12; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
-    .scan-frame img { width: 100%; height: 100%; object-fit: contain; opacity: 0.8; }
-    .beam { position: absolute; left: 0; right: 0; height: 2px; background: var(--brand-hi); box-shadow: 0 0 12px var(--brand-hi); animation: beam 1.4s ease-in-out infinite; }
-    @keyframes beam { 0%{top:8%} 50%{top:90%} 100%{top:8%} }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+    @keyframes scanSweep { 0%, 100% { top: 8%; } 50% { top: 90%; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-    input[type="file"] { display: none; }
-    .empty { text-align: center; color: var(--mut); font-size: 13px; padding: 26px 10px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="hdr">
-    <div class="brand">
-      <div class="logo-box">
-        <img src="./logo.png" alt="SENARATH" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=&quot;color:#0b1220;font-weight:900;font-size:14px;&quot;>SENARATH</span>';" />
-      </div>
-      <div class="title-wrap">
-        <h1>Bill management</h1>
-        <div class="sub">SENARATH · Storekeeper AI</div>
-      </div>
-    </div>
-    <span class="pill" id="queueBadge">Synced</span>
-  </div>
-
-  <div class="status" id="status">සූදානම් — Scan Bill ඔබලා බිල් එකක් ගන්න.</div>
-
-  <div class="view active" id="viewHome">
-    <div class="kpi">
-      <div class="kpi-top">
-        <div class="lbl">Scanned Bills</div>
-        <span class="tag">Total Count</span>
-      </div>
-      <div class="num" id="kCount">0</div>
-      <div class="kpi-grid">
-        <div class="kcell"><div class="k">Today</div><div class="v" id="kToday">0</div></div>
-        <div class="kcell"><div class="k">With Scan</div><div class="v" id="kPhotos">0</div></div>
-        <div class="kcell"><div class="k">AI Model</div><div class="v" id="kModel">auto</div></div>
-      </div>
-    </div>
-
-    <label class="scan-box">
-      <div class="scan-ic">⎙</div>
-      <h3>Scan / Upload Bill</h3>
-      <p>Document scan mode එකෙන් photo එක කියවා verify කරන්න</p>
-      <input type="file" accept="image/*" onchange="onFilePick(this)" />
-    </label>
-
-    <div class="actions-2">
-      <button class="btn" onclick="openPopup(emptyInvoice(), '')">＋ Manual Bill</button>
-      <button class="btn amber" onclick="flushQueue()">↻ Sync Queue</button>
-    </div>
-
-    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-size:13px;font-weight:700;">Bill History & Excel Export</div>
-        <div style="font-size:11px;color:var(--mut);" id="homeCountTxt">Bills බලන්න History tab එකට යන්න</div>
-      </div>
-      <button class="btn sec sm" onclick="switchTab('history')">Open →</button>
-    </div>
-  </div>
-
-  <div class="view" id="viewHistory">
-    <div style="margin-bottom:10px;">
-      <input id="search" type="search" placeholder="Search supplier, invoice, PO..." oninput="renderList()" />
-    </div>
-    <div class="chips">
-      <button class="chip active" data-f="all" onclick="setFilter('all', this)">All</button>
-      <button class="chip" data-f="today" onclick="setFilter('today', this)">Today</button>
-      <button class="chip" data-f="photo" onclick="setFilter('photo', this)">With Scan</button>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <span style="font-size:12px;color:var(--mut);" id="histCount">0 bills</span>
-      <button class="btn sec sm" onclick="exportExcelCsv()">Export Excel (CSV)</button>
-    </div>
-    <div id="list"></div>
-  </div>
-
-  <div class="view" id="viewSettings">
-    <div class="panel">
-      <h3>Gemini AI & Google Sheet Settings</h3>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <label class="fld">Gemini API Key
-          <input id="apiKey" type="password" placeholder="AIza..." />
-        </label>
-        <label class="fld">AI Model
-          <select id="modelSelect">
-            <option value="auto">Auto-Detect Model</option>
-            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-          </select>
-        </label>
-        <button class="btn sec sm" onclick="detectModels(true)">Detect Available Model</button>
-        <label class="fld">Google Apps Script /exec URL
-          <input id="sheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
-          <input id="sendPhoto" type="checkbox" style="width:auto;" checked /> Upload bill scan to Google Drive
-        </label>
-        <button class="btn ok" onclick="saveCfg()">Save Settings</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="bnav">
-  <button class="ntab active" id="tabHome" onclick="switchTab('home')"><span>⌂</span>Home</button>
-  <button class="ntab" id="tabHistory" onclick="switchTab('history')"><span>▤</span>History</button>
-  <button class="ntab" id="tabSettings" onclick="switchTab('settings')"><span>⚙</span>Settings</button>
-</div>
-
-<div class="scan-overlay" id="scanOverlay">
-  <div class="scan-card">
-    <div class="scan-frame">
-      <img id="scanPreview" alt="Scanning" />
-      <div class="beam"></div>
-    </div>
-    <div style="font-weight:700;font-size:14px;">Scanning invoice...</div>
-    <div style="font-size:12px;color:var(--mut);margin-top:4px;">Extracting items & totals</div>
-  </div>
-</div>
-
-<div class="modal" id="popup">
-  <div class="sheet">
-    <div class="sheet-hdr">
-      <h3>Verify Bill Details</h3>
-      <button class="btn sec sm" onclick="closePopup()">✕</button>
-    </div>
-    <div class="sheet-body">
-      <div class="viewer"><img id="pImg" alt="Invoice scan" /></div>
-      <div class="vtools">
-        <button class="btn sec sm" onclick="rotImg(-90)">↺</button>
-        <button class="btn sec sm" onclick="rotImg(90)">↻</button>
-        <button class="btn sec sm" onclick="setScanMode('bw')">BW Scan</button>
-        <button class="btn sec sm" onclick="setScanMode('hi')">Crisp</button>
-        <button class="btn sec sm" onclick="setScanMode('orig')">Original</button>
-      </div>
-
-      <div class="fgrid">
-        <label class="fld full">1. Supplier Name <input id="fSupplier" type="text" /></label>
-        <label class="fld">2. Invoice No <input id="fInvNo" type="text" /></label>
-        <label class="fld">3. Date <input id="fDate" type="date" /></label>
-        <label class="fld full">4. PO No <input id="fPoNo" type="text" /></label>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;">
-        <span style="font-size:12px;font-weight:700;color:var(--amber);">Line Items</span>
-        <div style="display:flex;gap:6px;">
-          <button class="btn sec sm" onclick="autoCalc()">Auto-Calc</button>
-          <button class="btn sec sm" onclick="addRow()">+ Item</button>
+  <div class="ambient"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">SK</div>
+        <div>
+          <h1>SENARATH · Storekeeper AI</h1>
+          <p id="subStatus">Bill Management · Ready-Mix Stores</p>
         </div>
       </div>
-      <div id="rows"></div>
-
-      <div class="totals-box">
-        <label class="fld">Total Discount
-          <input id="fTotalDisc" type="number" step="0.01" value="0" />
-        </label>
-        <label class="fld">Total VAT
-          <input id="fTotalVat" type="number" step="0.01" value="0" />
-        </label>
-        <label class="fld">Total Price
-          <input id="fTotalPrice" type="number" step="0.01" value="0" style="font-weight:700;color:#86efac;" />
-        </label>
+      <div class="top-actions">
+        <div class="pill"><span class="dot" id="netDot"></span><span id="queueLabel">Queue: 0</span></div>
+        <a class="btn-link btn-sheet" id="openSheetBtn" href="#" target="_blank" rel="noopener">📊 Open Google Sheet</a>
+        <button class="btn-primary" id="syncBtn">🔄 Sync Queue</button>
       </div>
-    </div>
-    <div class="sheet-ftr">
-      <button class="btn sec" style="flex:1;" onclick="closePopup()">Cancel</button>
-      <button class="btn ok" style="flex:2;" onclick="saveInvoice()">Save & Sync</button>
-    </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="label">Saved Bills</div><div class="val" id="kpiCount">0</div></div>
+      <div class="kpi"><div class="label">Total Spend</div><div class="val" id="kpiSpend">0</div></div>
+      <div class="kpi"><div class="label">Avg Bill</div><div class="val" id="kpiAvg">0</div></div>
+      <div class="kpi"><div class="label">Pending Sync</div><div class="val" id="kpiQueue">0</div></div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="scan">📷 Scan & Entry</button>
+      <button class="tab" data-tab="history">🗂 Bills History</button>
+      <button class="tab" data-tab="settings">⚙️ Settings</button>
+    </nav>
+
+    <!-- SCAN & ENTRY -->
+    <section class="panel active" id="panel-scan">
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label>Bill Scan Photo</label>
+            <div class="scan-box" id="scanBox">
+              <div class="laser"></div>
+              <img id="scanPreview" alt="Scan preview" style="display:none;" />
+              <div id="scanPlaceholder" style="color:var(--muted);font-size:13px;padding:14px;text-align:center;">
+                Take photo or pick invoice image
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              <label class="btn-link" style="margin:0;cursor:pointer;">
+                📸 Camera / File
+                <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+              </label>
+              <div class="seg" id="filterSeg">
+                <button type="button" data-filter="original" class="on">Original</button>
+                <button type="button" data-filter="crisp">Crisp</button>
+                <button type="button" data-filter="bw">B&W</button>
+              </div>
+              <button type="button" class="btn-primary" id="aiExtractBtn">✨ Gemini OCR</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-content:start;">
+            <div>
+              <label>Supplier Name</label>
+              <input id="fSupplier" placeholder="e.g. Senok Trade Combine" />
+            </div>
+            <div>
+              <label>Invoice No</label>
+              <input id="fInvoiceNo" placeholder="INV-..." />
+            </div>
+            <div>
+              <label>Date</label>
+              <input id="fDate" type="date" />
+            </div>
+            <div>
+              <label>PO No</label>
+              <input id="fPoNo" placeholder="PO / POMKSC-..." />
+            </div>
+            <div>
+              <label>Total Discount</label>
+              <input id="fDiscount" type="number" step="0.01" value="0" />
+            </div>
+            <div>
+              <label>Total VAT</label>
+              <input id="fVat" type="number" step="0.01" value="0" />
+            </div>
+            <div style="grid-column:1/-1;">
+              <label>Total Price</label>
+              <input id="fTotal" type="number" step="0.01" value="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <strong>Line Items</strong>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="addRowBtn">+ Add Item</button>
+            <button type="button" id="calcTotalBtn">🧮 Auto Total</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th style="width:85px;">Qty</th>
+                <th style="width:110px;">Unit Price</th>
+                <th style="width:95px;">Discount</th>
+                <th style="width:95px;">VAT</th>
+                <th style="width:115px;">Amount</th>
+                <th style="width:52px;"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px;">
+          <button type="button" id="clearFormBtn">Clear</button>
+          <button type="button" class="btn-primary" id="saveBillBtn">💾 Save & Queue Sync</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="panel" id="panel-history">
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <input id="searchInput" placeholder="🔍 Search Bill_No, Supplier, Invoice, PO..." />
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button type="button" id="pullSheetBtn">⬇️ Pull Sheet</button>
+            <button type="button" id="exportCsvBtn">📥 Export CSV</button>
+          </div>
+        </div>
+        <div id="billsList"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="panel-settings">
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label>Apps Script Web App URL</label>
+            <input id="sApiUrl" />
+          </div>
+          <div>
+            <label>Google Sheet ID</label>
+            <input id="sSheetId" />
+          </div>
+          <div style="grid-column:1/-1;">
+            <label>Gemini API Key (Device local)</label>
+            <input id="sGeminiKey" type="password" placeholder="AIza..." />
+          </div>
+          <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;">
+            <input id="sUploadScan" type="checkbox" checked style="width:auto;" />
+            <label for="sUploadScan" style="margin:0;">Upload bill scan to Google Drive (SK_Bill_Scans)</label>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+        </div>
+      </div>
+    </section>
   </div>
-</div>
 
-<div class="modal" id="delModal">
-  <div class="del-box">
-    <h3>Delete Bill?</h3>
-    <p id="delDesc"></p>
-    <div class="del-actions">
-      <button class="btn sec" onclick="confirmDelete(false)">Remove from Phone Only</button>
-      <button class="btn danger" onclick="confirmDelete(true)">Delete from Phone & Sheet</button>
-      <button class="btn sec" style="opacity:.75;" onclick="closeDelModal()">Cancel</button>
-    </div>
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
   </div>
-</div>
 
-<script>
-const K_CFG = 'sk_inv_cfg_v6';
-const K_DB  = 'sk_inv_db_v5';
-const K_Q   = 'sk_inv_q_v5';
-const DEFAULT_CFG = {
-  apiKey: '',
-  modelPref: 'auto',
-  detectedModel: '',
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbzh-cw9U1vpQuF7rajRGADKawRG7CuWlRDXruiRYY6yj0AaXR_A8_d4oxlOnTRtSFVx/exec',
-  sendPhoto: true
-};
-let curImg = '', curMime = 'image/jpeg', editId = null, delTargetId = null, rot = 0, scanMode = 'bw', activeFilter = 'all';
+  <div class="toast" id="toast"></div>
 
-const getCfg = () => ({ ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(K_CFG) || '{}') });
-const setCfg = c => localStorage.setItem(K_CFG, JSON.stringify(c));
-const getDb  = () => JSON.parse(localStorage.getItem(K_DB) || '[]');
-const setDb  = d => localStorage.setItem(K_DB, JSON.stringify(d));
-const getQ   = () => JSON.parse(localStorage.getItem(K_Q) || '[]');
-const setQ   = q => { localStorage.setItem(K_Q, JSON.stringify(q)); updateQueueBadge(); };
-const setStatus = m => document.getElementById('status').textContent = m;
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  <script>
+    const DEFAULTS = {
+      apiUrl: 'https://script.google.com/macros/s/AKfycbzh-cw9U1vpQuF7rajRGADKawRG7CuWlRDXruiRYY6yj0AaXR_A8_d4oxlOnTRtSFVx/exec',
+      sheetId: '1-zYJEN_UpSKLj3MeZ_EFWKoQsFxAavvOMjmCqR1Whbo',
+      geminiKey: '',
+      uploadScan: true
+    };
 
-function switchTab(name) {
-  ['home','history','settings'].forEach(t => {
-    document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === name);
-    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === name);
-  });
-}
-function setFilter(f, el) {
-  activeFilter = f;
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  renderList();
-}
-function showScanning(imgUrl) { document.getElementById('scanPreview').src = imgUrl || ''; document.getElementById('scanOverlay').classList.add('show'); }
-function hideScanning() { document.getElementById('scanOverlay').classList.remove('show'); }
+    const STORE = {
+      settings: 'sk_bills_settings_v1',
+      bills: 'sk_bills_data_v1',
+      queue: 'sk_bills_queue_v1'
+    };
 
-function updateQueueBadge() {
-  const n = getQ().length;
-  const el = document.getElementById('queueBadge');
-  el.textContent = n ? `Queue: ${n}` : 'Synced';
-  el.classList.toggle('warn', n > 0);
-}
-function updateModelKpi() {
-  const c = getCfg();
-  document.getElementById('kModel').textContent = c.modelPref === 'auto' ? (c.detectedModel || 'auto') : c.modelPref;
-}
-function saveCfg() {
-  const prev = getCfg();
-  setCfg({
-    apiKey: document.getElementById('apiKey').value.trim(),
-    modelPref: document.getElementById('modelSelect').value,
-    detectedModel: prev.detectedModel || '',
-    sheetUrl: document.getElementById('sheetUrl').value.trim(),
-    sendPhoto: document.getElementById('sendPhoto').checked
-  });
-  updateModelKpi();
-  setStatus('Settings saved.');
-}
+    let state = {
+      settings: loadJson(STORE.settings, DEFAULTS),
+      bills: loadJson(STORE.bills, []),
+      queue: loadJson(STORE.queue, []),
+      editingId: null,
+      rawDataUrl: '',
+      filteredDataUrl: '',
+      photoMime: 'image/jpeg',
+      filterMode: 'original'
+    };
 
-function emptyInvoice() {
-  return {
-    supplier: '', invoiceNo: '', date: new Date().toISOString().slice(0,10), poNo: '',
-    items: [{ name:'', qty:1, unitPrice:0, amount:0, discount:0, vat:0 }],
-    totalDiscount: 0, totalVat: 0, totalPrice: 0
-  };
-}
-function normalizeDate(v) {
-  if (!v) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-  const m = String(v).match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if (!m) return '';
-  const yr = m[3].length === 2 ? '20' + m[3] : m[3];
-  return `${yr}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
-}
-
-async function compressAndScanImage(file, mode = 'bw', maxDim = 1400, quality = 0.82) {
-  const rawUrl = await new Promise((res, rej) => {
-    const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('File read failed')); r.readAsDataURL(file);
-  });
-  try {
-    const img = new Image(); img.src = rawUrl;
-    if (img.decode) await img.decode(); else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
-    let { width: w, height: h } = img;
-    if (w && h && Math.max(w, h) > maxDim) { const s = maxDim / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
-    const cv = document.createElement('canvas'); cv.width = w || 1; cv.height = h || 1;
-    const ctx = cv.getContext('2d');
-    if (mode === 'bw') ctx.filter = 'grayscale(1) contrast(1.55) brightness(1.08)';
-    else if (mode === 'hi') ctx.filter = 'contrast(1.35) saturate(1.1)';
-    ctx.drawImage(img, 0, 0, cv.width, cv.height);
-    const out = cv.toDataURL('image/jpeg', quality);
-    cv.width = 0; cv.height = 0;
-    return { dataUrl: out, mime: 'image/jpeg' };
-  } catch (_) { return { dataUrl: rawUrl, mime: file.type || 'image/jpeg' }; }
-}
-
-async function onFilePick(input) {
-  const file = input && input.files && input.files[0];
-  if (input) input.value = '';
-  if (!file) return;
-  editId = null;
-  let data = emptyInvoice();
-  try {
-    const comp = await compressAndScanImage(file, 'bw');
-    curImg = comp.dataUrl; curMime = comp.mime;
-  } catch (e) { setStatus('Photo load error: ' + e.message); openPopup(data, ''); return; }
-
-  const { apiKey } = getCfg();
-  if (apiKey) {
-    showScanning(curImg);
-    try {
-      data = await readWithGemini(apiKey, curImg, curMime);
-      setStatus('Scan complete — verify items & totals before saving.');
-    } catch (e) { setStatus('AI error: ' + e.message); }
-    finally { hideScanning(); }
-  } else {
-    setStatus('Add Gemini API Key in Settings.');
-  }
-  openPopup(data, curImg);
-}
-
-async function detectModels(showMsg = false) {
-  const apiKey = document.getElementById('apiKey').value.trim() || getCfg().apiKey;
-  if (!apiKey) { if (showMsg) setStatus('Enter API Key first.'); return []; }
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || 'ListModels failed');
-  const models = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
-  const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) || models[0] || '';
-  const cfg = getCfg(); cfg.apiKey = apiKey; cfg.detectedModel = preferred; setCfg(cfg); updateModelKpi();
-  if (showMsg) setStatus('Detected model: ' + (preferred || 'none'));
-  return models;
-}
-
-async function callGeminiModel(apiKey, model, dataUrl, mimeType) {
-  const base64 = dataUrl.split(',')[1];
-  const prompt = `Extract ONLY these invoice fields as JSON:
-{"supplier":"","invoiceNo":"","date":"YYYY-MM-DD","poNo":"","items":[{"name":"","qty":1,"unitPrice":0,"amount":0,"discount":0,"vat":0}],"totalDiscount":0,"totalVat":0,"totalPrice":0}`;
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-    })
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
-  const parsed = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-  return {
-    ...emptyInvoice(), ...parsed,
-    date: parsed.date || parsed.invoiceDate || '',
-    totalPrice: parsed.totalPrice ?? parsed.total ?? 0,
-    totalVat: parsed.totalVat ?? parsed.vat ?? 0,
-    totalDiscount: parsed.totalDiscount ?? 0,
-    items: Array.isArray(parsed.items) ? parsed.items.map(i => ({
-      name: i.name || i.desc || '', qty: i.qty ?? 1, unitPrice: i.unitPrice ?? 0,
-      amount: i.amount ?? 0, discount: i.discount ?? 0, vat: i.vat ?? 0
-    })) : []
-  };
-}
-
-async function readWithGemini(apiKey, dataUrl, mimeType) {
-  const cfg = getCfg();
-  const candidates = [...new Set([
-    ...(cfg.modelPref && cfg.modelPref !== 'auto' ? [cfg.modelPref] : []),
-    ...(cfg.detectedModel ? [cfg.detectedModel] : []),
-    'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'
-  ])];
-  let lastErr = null;
-  for (const m of candidates) {
-    try {
-      const res = await callGeminiModel(apiKey, m, dataUrl, mimeType);
-      cfg.detectedModel = m; setCfg(cfg); updateModelKpi();
-      return res;
-    } catch (e) { lastErr = e; }
-  }
-  throw lastErr || new Error('No Gemini model succeeded');
-}
-
-function applyViewer() {
-  const el = document.getElementById('pImg');
-  el.style.transform = `rotate(${rot}deg)`;
-  el.classList.remove('scan-bw', 'scan-hi');
-  if (scanMode === 'bw') el.classList.add('scan-bw');
-  if (scanMode === 'hi') el.classList.add('scan-hi');
-}
-function rotImg(d) { rot = (rot + d) % 360; applyViewer(); }
-function setScanMode(m) { scanMode = m; applyViewer(); }
-
-function renumberItems() {
-  document.querySelectorAll('#rows .item-card').forEach((card, i) => {
-    card.querySelector('.item-num').textContent = `Item ${String(i + 1).padStart(2, '0')}`;
-  });
-}
-
-function openPopup(d, img) {
-  rot = 0; scanMode = 'bw'; applyViewer();
-  document.getElementById('pImg').src = img || '';
-  document.getElementById('fSupplier').value = d.supplier || '';
-  document.getElementById('fInvNo').value = d.invoiceNo || '';
-  document.getElementById('fDate').value = normalizeDate(d.date || d.invoiceDate) || '';
-  document.getElementById('fPoNo').value = d.poNo || '';
-  document.getElementById('fTotalDisc').value = d.totalDiscount ?? 0;
-  document.getElementById('fTotalVat').value = d.totalVat ?? d.vat ?? 0;
-  document.getElementById('fTotalPrice').value = d.totalPrice ?? d.total ?? 0;
-  const box = document.getElementById('rows'); box.innerHTML = '';
-  (d.items && d.items.length ? d.items : [{}]).forEach(addRow);
-  document.getElementById('popup').classList.add('open');
-}
-const closePopup = () => document.getElementById('popup').classList.remove('open');
-
-function addRow(it = {}) {
-  const qty = it.qty ?? 1;
-  const up = it.unitPrice ?? 0;
-  const amt = it.amount ?? (+qty * +up);
-  const div = document.createElement('div');
-  div.className = 'item-card';
-  div.innerHTML = `
-    <div class="item-top">
-      <span class="item-num">Item 01</span>
-      <input class="r-name" placeholder="Item name" value="${esc(it.name || it.desc || '')}" style="flex:1;" />
-      <button class="btn danger sm" onclick="this.closest('.item-card').remove();renumberItems()">✕</button>
-    </div>
-    <div class="item-grid">
-      <label class="fld">Qty <input class="r-qty" type="number" step="any" value="${qty}" oninput="calcRow(this)" /></label>
-      <label class="fld">Unit Price <input class="r-up" type="number" step="any" value="${up}" oninput="calcRow(this)" /></label>
-      <label class="fld">Amount <input class="r-amt" type="number" step="any" value="${amt}" /></label>
-      <label class="fld">Discount <input class="r-disc" type="number" step="any" value="${it.discount ?? 0}" /></label>
-      <label class="fld">VAT <input class="r-vat" type="number" step="any" value="${it.vat ?? 0}" /></label>
-    </div>
-  `;
-  document.getElementById('rows').appendChild(div);
-  renumberItems();
-}
-function calcRow(el) {
-  const card = el.closest('.item-card');
-  const q = parseFloat(card.querySelector('.r-qty').value) || 0;
-  const u = parseFloat(card.querySelector('.r-up').value) || 0;
-  card.querySelector('.r-amt').value = (q * u).toFixed(2);
-}
-function autoCalc() {
-  let amt = 0, disc = 0, vat = 0;
-  document.querySelectorAll('#rows .item-card').forEach(c => {
-    amt += parseFloat(c.querySelector('.r-amt').value) || 0;
-    disc += parseFloat(c.querySelector('.r-disc').value) || 0;
-    vat += parseFloat(c.querySelector('.r-vat').value) || 0;
-  });
-  document.getElementById('fTotalDisc').value = disc.toFixed(2);
-  document.getElementById('fTotalVat').value = vat.toFixed(2);
-  document.getElementById('fTotalPrice').value = (amt - disc + vat).toFixed(2);
-}
-
-async function postToSheet(sheetUrl, payload) {
-  const r = await fetch(sheetUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const txt = await r.text();
-  try {
-    const j = JSON.parse(txt);
-    if (j && j.ok === false) throw new Error(j.error || 'Apps Script error');
-  } catch (e) {
-    if (e instanceof SyntaxError) throw new Error('Invalid JSON response');
-    throw e;
-  }
-}
-
-async function enqueueOrSend(payload) {
-  const { sheetUrl } = getCfg();
-  if (!sheetUrl) return setStatus('Saved locally.');
-  try {
-    await postToSheet(sheetUrl, payload);
-    setStatus('Saved & synced to Google Sheet.');
-  } catch (err) {
-    const q = getQ(); q.push(payload); setQ(q);
-    setStatus('Queued for sync: ' + err.message);
-  }
-}
-
-async function flushQueue() {
-  const { sheetUrl } = getCfg();
-  if (!sheetUrl) return setStatus('Set Sheet URL in Settings.');
-  const q = getQ(); if (!q.length) return setStatus('All bills synced.');
-  const rem = [];
-  let lastErr = '';
-  for (const item of q) {
-    try { await postToSheet(sheetUrl, item); }
-    catch (err) { rem.push(item); lastErr = err.message; }
-  }
-  setQ(rem);
-  setStatus(rem.length ? `Remaining in queue: ${rem.length} (${lastErr})` : 'All bills synced.');
-}
-
-async function saveInvoice() {
-  const items = [...document.querySelectorAll('#rows .item-card')].map(c => ({
-    name: c.querySelector('.r-name').value.trim(),
-    qty: parseFloat(c.querySelector('.r-qty').value) || 0,
-    unitPrice: parseFloat(c.querySelector('.r-up').value) || 0,
-    amount: parseFloat(c.querySelector('.r-amt').value) || 0,
-    discount: parseFloat(c.querySelector('.r-disc').value) || 0,
-    vat: parseFloat(c.querySelector('.r-vat').value) || 0
-  })).filter(x => x.name || x.amount);
-
-  const rec = {
-    id: editId || ('INV_' + Date.now()),
-    savedAt: new Date().toISOString().slice(0,10),
-    supplier: document.getElementById('fSupplier').value.trim(),
-    invoiceNo: document.getElementById('fInvNo').value.trim(),
-    date: document.getElementById('fDate').value,
-    poNo: document.getElementById('fPoNo').value.trim(),
-    items,
-    totalDiscount: parseFloat(document.getElementById('fTotalDisc').value) || 0,
-    totalVat: parseFloat(document.getElementById('fTotalVat').value) || 0,
-    totalPrice: parseFloat(document.getElementById('fTotalPrice').value) || 0,
-    photoDataUrl: curImg, photoMimeType: curMime
-  };
-
-  const db = getDb();
-  const idx = db.findIndex(x => x.id === rec.id);
-  if (idx >= 0) db[idx] = rec; else db.unshift(rec);
-  setDb(db); renderList(); closePopup();
-
-  const { sendPhoto } = getCfg();
-  await enqueueOrSend({
-    action: 'upsert',
-    bill: {
-      id: rec.id, supplier: rec.supplier, invoiceNo: rec.invoiceNo,
-      date: rec.date, poNo: rec.poNo,
-      totalDiscount: rec.totalDiscount, totalVat: rec.totalVat, totalPrice: rec.totalPrice,
-      photoBase64: sendPhoto ? (rec.photoDataUrl || '') : '',
-      photoMimeType: rec.photoMimeType || 'image/jpeg',
-      items: rec.items
+    function loadJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') ?? structuredClone(fallback); }
+      catch { return structuredClone(fallback); }
     }
-  });
-}
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
-function editRec(id) {
-  const rec = getDb().find(x => x.id === id);
-  if (!rec) return;
-  editId = rec.id; curImg = rec.photoDataUrl || ''; curMime = rec.photoMimeType || 'image/jpeg';
-  openPopup(rec, curImg);
-}
-function askDelete(id) {
-  const rec = getDb().find(x => x.id === id);
-  if (!rec) return;
-  delTargetId = id;
-  document.getElementById('delDesc').textContent = `"${rec.supplier || 'Bill'}" (${rec.invoiceNo || '-'})`;
-  document.getElementById('delModal').classList.add('open');
-}
-function closeDelModal() { delTargetId = null; document.getElementById('delModal').classList.remove('open'); }
-async function confirmDelete(deleteSheet) {
-  if (!delTargetId) return;
-  const id = delTargetId; closeDelModal();
-  setDb(getDb().filter(x => x.id !== id)); renderList();
-  if (deleteSheet) await enqueueOrSend({ action: 'delete', billId: id });
-  else setStatus('Removed from phone only.');
-}
-
-function exportExcelCsv() {
-  const db = getDb();
-  const hdr = ['Supplier','Invoice_No','Date','PO_No','Item_Name','Qty','Unit_Price','Amount','Discount','VAT','Total_Discount','Total_VAT','Total_Price'];
-  const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [hdr.map(csvEsc).join(',')];
-
-  for (const b of db) {
-    const items = b.items && b.items.length ? b.items : [{}];
-    for (const it of items) {
-      lines.push([
-        b.supplier, b.invoiceNo, b.date, b.poNo,
-        it.name || '', it.qty ?? 0, it.unitPrice ?? 0, it.amount ?? 0, it.discount ?? 0, it.vat ?? 0,
-        '', '', ''
-      ].map(csvEsc).join(','));
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
     }
-    lines.push([
-      b.supplier, b.invoiceNo, b.date, b.poNo,
-      'BILL TOTAL', '', '', '', '', '',
-      b.totalDiscount ?? 0, b.totalVat ?? 0, b.totalPrice ?? 0
-    ].map(csvEsc).join(','));
-  }
 
-  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'bill_management_items.csv';
-  a.click();
-}
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
 
-function renderList() {
-  const db = getDb();
-  const today = new Date().toISOString().slice(0,10);
-  const todayCnt = db.filter(r => (r.savedAt || r.date) === today).length;
-  const photoCnt = db.filter(r => !!r.photoDataUrl).length;
+    function updateSheetLink() {
+      const id = (state.settings.sheetId || DEFAULTS.sheetId).trim();
+      document.getElementById('openSheetBtn').href = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+    }
 
-  document.getElementById('kCount').textContent = db.length;
-  document.getElementById('kToday').textContent = todayCnt;
-  document.getElementById('kPhotos').textContent = photoCnt;
-  document.getElementById('homeCountTxt').textContent = db.length ? `${db.length} bills saved` : 'No bills yet';
+    function renderKpis() {
+      const count = state.bills.length;
+      const spend = state.bills.reduce((s, b) => s + Number(b.totalPrice || 0), 0);
+      const avg = count ? spend / count : 0;
+      const q = state.queue.length;
 
-  const q = (document.getElementById('search').value || '').toLowerCase();
-  const rows = db.filter(r => {
-    if (activeFilter === 'today' && (r.savedAt || r.date) !== today) return false;
-    if (activeFilter === 'photo' && !r.photoDataUrl) return false;
-    return !q || JSON.stringify(r).toLowerCase().includes(q);
-  });
-  document.getElementById('histCount').textContent = `${rows.length} bills`;
+      document.getElementById('kpiCount').textContent = count;
+      document.getElementById('kpiSpend').textContent = fmtNum(spend);
+      document.getElementById('kpiAvg').textContent = fmtNum(avg);
+      document.getElementById('kpiQueue').textContent = q;
+      document.getElementById('queueLabel').textContent = `Queue: ${q}`;
 
-  document.getElementById('list').innerHTML = rows.length ? rows.map(r => `
-    <div class="bill-row">
-      ${r.photoDataUrl ? `<img class="thumb scan-bw" src="${r.photoDataUrl}" />` : `<div class="thumb" style="display:grid;place-items:center;font-size:18px;">⎙</div>`}
-      <div class="binfo">
-        <div class="t">${esc(r.supplier || 'Unknown Supplier')}</div>
-        <div class="m">Inv: ${esc(r.invoiceNo || '-')} · PO: ${esc(r.poNo || '-')} · ${esc(r.date || '')} · ${(r.items||[]).length} items</div>
-        <div class="p">Rs. ${(+r.totalPrice || 0).toLocaleString('en-LK', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
-      </div>
-      <div class="bacts">
-        <button class="btn sec sm" onclick="editRec('${r.id}')">Edit</button>
-        <button class="btn danger sm" onclick="askDelete('${r.id}')">Delete</button>
-      </div>
-    </div>
-  `).join('') : '<div class="empty">Saved bills තවම නැහැ.</div>';
-}
+      const dot = document.getElementById('netDot');
+      dot.className = 'dot' + (!navigator.onLine ? ' off' : q ? ' warn' : '');
+    }
 
-const cfg = getCfg(); setCfg(cfg);
-document.getElementById('apiKey').value = cfg.apiKey || '';
-document.getElementById('modelSelect').value = cfg.modelPref || 'auto';
-document.getElementById('sheetUrl').value = cfg.sheetUrl || '';
-document.getElementById('sendPhoto').checked = cfg.sendPhoto !== false;
-updateModelKpi(); updateQueueBadge(); renderList();
+    function addItemRow(it = {}) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input class="it-name" value="${esc(it.itemName || it.name || '')}" placeholder="Item name" /></td>
+        <td><input class="it-qty" type="number" step="0.01" value="${it.qty ?? 1}" /></td>
+        <td><input class="it-price" type="number" step="0.01" value="${it.unitPrice ?? 0}" /></td>
+        <td><input class="it-disc" type="number" step="0.01" value="${it.discount ?? 0}" /></td>
+        <td><input class="it-vat" type="number" step="0.01" value="${it.vat ?? 0}" /></td>
+        <td><input class="it-amt" type="number" step="0.01" value="${it.amount ?? 0}" /></td>
+        <td><button type="button" class="btn-danger del-row" style="padding:6px 9px;">✕</button></td>
+      `;
+      tr.querySelectorAll('.it-qty, .it-price, .it-disc, .it-vat').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const qty = +tr.querySelector('.it-qty').value || 0;
+          const price = +tr.querySelector('.it-price').value || 0;
+          const disc = +tr.querySelector('.it-disc').value || 0;
+          const vat = +tr.querySelector('.it-vat').value || 0;
+          tr.querySelector('.it-amt').value = Math.max(0, qty * price - disc + vat).toFixed(2);
+        });
+      });
+      tr.querySelector('.del-row').addEventListener('click', () => tr.remove());
+      document.getElementById('itemsBody').appendChild(tr);
+    }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
-</script>
+    function getItemsFromTable() {
+      return [...document.querySelectorAll('#itemsBody tr')].map(tr => ({
+        itemName: tr.querySelector('.it-name').value.trim(),
+        qty: +tr.querySelector('.it-qty').value || 0,
+        unitPrice: +tr.querySelector('.it-price').value || 0,
+        discount: +tr.querySelector('.it-disc').value || 0,
+        vat: +tr.querySelector('.it-vat').value || 0,
+        amount: +tr.querySelector('.it-amt').value || 0
+      })).filter(x => x.itemName || x.amount);
+    }
+
+    function applyFilter(mode) {
+      state.filterMode = mode;
+      document.querySelectorAll('#filterSeg button').forEach(b => b.classList.toggle('on', b.dataset.filter === mode));
+      if (!state.rawDataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1400;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        const ctx = c.getContext('2d');
+        if (mode === 'crisp') ctx.filter = 'contrast(1.35) brightness(1.06) saturate(0.85)';
+        else if (mode === 'bw') ctx.filter = 'grayscale(1) contrast(1.65) brightness(1.12)';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        state.filteredDataUrl = c.toDataURL('image/jpeg', 0.78);
+        state.photoMime = 'image/jpeg';
+        const prev = document.getElementById('scanPreview');
+        prev.src = state.filteredDataUrl;
+        prev.style.display = 'block';
+        document.getElementById('scanPlaceholder').style.display = 'none';
+      };
+      img.src = state.rawDataUrl;
+    }
+
+    async function runGeminiOcr() {
+      const key = (state.settings.geminiKey || '').trim();
+      const dataUrl = state.filteredDataUrl || state.rawDataUrl;
+      if (!key) return toast('Add Gemini API key in Settings first.');
+      if (!dataUrl) return toast('Select a bill photo first.');
+
+      const box = document.getElementById('scanBox');
+      box.classList.add('scanning');
+      toast('Scanning with Gemini...');
+
+      try {
+        const base64 = dataUrl.split(',')[1];
+        const prompt = `Extract JSON only: {"supplier":"","invoiceNo":"","date":"YYYY-MM-DD","poNo":"","totalDiscount":0,"totalVat":0,"totalPrice":0,"items":[{"itemName":"","qty":1,"unitPrice":0,"discount":0,"vat":0,"amount":0}]}`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64 } }] }]
+          })
+        });
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error('Invalid OCR JSON');
+        const data = JSON.parse(match[0]);
+
+        document.getElementById('fSupplier').value = data.supplier || '';
+        document.getElementById('fInvoiceNo').value = data.invoiceNo || '';
+        if (data.date) document.getElementById('fDate').value = data.date.slice(0, 10);
+        document.getElementById('fPoNo').value = data.poNo || '';
+        document.getElementById('fDiscount').value = data.totalDiscount ?? 0;
+        document.getElementById('fVat').value = data.totalVat ?? 0;
+        document.getElementById('fTotal').value = data.totalPrice ?? 0;
+
+        const body = document.getElementById('itemsBody');
+        body.innerHTML = '';
+        (data.items || []).forEach(addItemRow);
+        if (!body.children.length) addItemRow();
+        toast('OCR extracted!');
+      } catch (e) {
+        toast('OCR failed: ' + e.message);
+      } finally {
+        box.classList.remove('scanning');
+      }
+    }
+
+    function saveBill() {
+      const items = getItemsFromTable();
+      const id = state.editingId || ('INV_' + Date.now());
+      const existing = state.bills.find(b => b.id === id);
+
+      const bill = {
+        id,
+        billNo: existing?.billNo || '',
+        supplier: document.getElementById('fSupplier').value.trim(),
+        invoiceNo: document.getElementById('fInvoiceNo').value.trim(),
+        date: document.getElementById('fDate').value,
+        poNo: document.getElementById('fPoNo').value.trim(),
+        totalDiscount: +document.getElementById('fDiscount').value || 0,
+        totalVat: +document.getElementById('fVat').value || 0,
+        totalPrice: +document.getElementById('fTotal').value || 0,
+        itemsCount: items.length,
+        items,
+        scanUrl: existing?.scanUrl || '',
+        photoBase64: state.filteredDataUrl || state.rawDataUrl || existing?.photoBase64 || '',
+        photoMimeType: state.photoMime || existing?.photoMimeType || 'image/jpeg',
+        synced: false
+      };
+
+      const idx = state.bills.findIndex(b => b.id === id);
+      if (idx >= 0) state.bills[idx] = bill;
+      else state.bills.unshift(bill);
+
+      state.queue = state.queue.filter(q => !(q.action === 'upsert' && q.bill?.id === id));
+      state.queue.push({ action: 'upsert', bill });
+
+      saveJson(STORE.bills, state.bills);
+      saveJson(STORE.queue, state.queue);
+      renderKpis();
+      renderHistory();
+      toast('Saved locally & queued for sync.');
+      syncQueue();
+    }
+
+    async function syncQueue() {
+      const apiUrl = (state.settings.apiUrl || DEFAULTS.apiUrl).trim();
+      if (!apiUrl) return toast('Set Web App URL in Settings.');
+      if (!state.queue.length) return toast('Queue is already empty.');
+
+      const remaining = [];
+      for (const job of state.queue) {
+        try {
+          const payload = structuredClone(job);
+          if (payload.action === 'upsert' && payload.bill) {
+            payload.uploadScan = !!state.settings.uploadScan;
+            payload.scanFilename = `${payload.bill.id}.jpg`;
+          }
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Sync error');
+
+          if (payload.action === 'upsert') {
+            const b = state.bills.find(x => x.id === payload.bill.id);
+            if (b) {
+              b.billNo = data.billNo || b.billNo;
+              b.scanUrl = data.scanUrl || b.scanUrl;
+              b.synced = true;
+            }
+          }
+        } catch (err) {
+          job.lastError = err.message;
+          remaining.push(job);
+        }
+      }
+
+      state.queue = remaining;
+      saveJson(STORE.bills, state.bills);
+      saveJson(STORE.queue, state.queue);
+      renderKpis();
+      renderHistory();
+
+      if (!remaining.length) toast('Saved & synced to Google Sheet.');
+      else toast(`Remaining in queue: ${remaining.length} (${remaining[0].lastError})`);
+    }
+
+    async function pullFromSheet() {
+      const apiUrl = (state.settings.apiUrl || DEFAULTS.apiUrl).trim();
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Pull failed');
+        const map = new Map(state.bills.map(b => [b.id, b]));
+        (data.bills || []).forEach(sb => {
+          const local = map.get(sb.id) || {};
+          map.set(sb.id, { ...local, ...sb, synced: true });
+        });
+        state.bills = [...map.values()];
+        saveJson(STORE.bills, state.bills);
+        renderKpis();
+        renderHistory();
+        toast(`Pulled ${data.bills.length} bills.`);
+      } catch (e) {
+        toast('Pull error: ' + e.message);
+      }
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const list = document.getElementById('billsList');
+      const rows = state.bills.filter(b =>
+        !q || [b.billNo, b.id, b.supplier, b.invoiceNo, b.poNo].some(v => String(v || '').toLowerCase().includes(q))
+      );
+
+      if (!rows.length) {
+        list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;">No bills found.</p>';
+        return;
+      }
+
+      list.innerHTML = rows.map(b => `
+        <div class="bill-item">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="badge">${esc(b.billNo || 'PENDING-NO')}</span>
+              <strong>${esc(b.supplier || 'Unknown Supplier')}</strong>
+              <span class="badge ${b.synced ? 'ok' : 'warn'}">${b.synced ? 'Synced' : 'Queued'}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:5px;">
+              Inv: ${esc(b.invoiceNo || '-')} · Date: ${esc(b.date || '-')} · PO: ${esc(b.poNo || '-')} · Total: <b>${fmtNum(b.totalPrice)}</b>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" onclick="copyBillNo('${esc(b.billNo || b.id)}')">📋 Copy</button>
+            <button type="button" onclick="openModal('${esc(b.id)}')">👁 View</button>
+            <button type="button" onclick="editBill('${esc(b.id)}')">✏️ Edit</button>
+            <button type="button" class="btn-danger" onclick="deleteBill('${esc(b.id)}')">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyBillNo(val) {
+      navigator.clipboard?.writeText(val);
+      toast('Copied: ' + val);
+    }
+
+    function openModal(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (!b) return;
+      const imgSrc = b.photoBase64 || '';
+      document.getElementById('modalContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">${esc(b.billNo || b.id)} · ${esc(b.supplier || '')}</h3>
+          <button type="button" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:13px;color:var(--muted);">Invoice: ${esc(b.invoiceNo)} | Date: ${esc(b.date)} | Total: <b>${fmtNum(b.totalPrice)}</b></p>
+        ${b.scanUrl ? `<p><a class="btn-link" href="${esc(b.scanUrl)}" target="_blank" rel="noopener">🔗 Open Drive Scan</a></p>` : ''}
+        ${imgSrc ? `<img src="${imgSrc}" style="width:100%;border-radius:12px;margin-top:8px;" />` : ''}
+      `;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    function editBill(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (!b) return;
+      state.editingId = b.id;
+      document.getElementById('fSupplier').value = b.supplier || '';
+      document.getElementById('fInvoiceNo').value = b.invoiceNo || '';
+      document.getElementById('fDate').value = (b.date || '').slice(0, 10);
+      document.getElementById('fPoNo').value = b.poNo || '';
+      document.getElementById('fDiscount').value = b.totalDiscount ?? 0;
+      document.getElementById('fVat').value = b.totalVat ?? 0;
+      document.getElementById('fTotal').value = b.totalPrice ?? 0;
+      const body = document.getElementById('itemsBody');
+      body.innerHTML = '';
+      (b.items || []).forEach(addItemRow);
+      if (!body.children.length) addItemRow();
+      switchTab('scan');
+      toast('Editing ' + (b.billNo || b.id));
+    }
+
+    function deleteBill(id) {
+      state.bills = state.bills.filter(b => b.id !== id);
+      state.queue = state.queue.filter(q => !(q.action === 'upsert' && q.bill?.id === id));
+      state.queue.push({ action: 'delete', billId: id });
+      saveJson(STORE.bills, state.bills);
+      saveJson(STORE.queue, state.queue);
+      renderKpis();
+      renderHistory();
+      syncQueue();
+    }
+
+    function exportCsv() {
+      const headers = ['Bill_No','Supplier Name','Invoice No','Date','PO No','Item Name','Qty','Unit Price','Discount','VAT','Amount'];
+      const lines = [headers.join(',')];
+      state.bills.forEach(b => {
+        (b.items || []).forEach(it => {
+          const row = [
+            b.billNo || '', b.supplier || '', b.invoiceNo || '', b.date || '', b.poNo || '',
+            it.itemName || '', it.qty ?? 0, it.unitPrice ?? 0, it.discount ?? 0, it.vat ?? 0, it.amount ?? 0
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+          lines.push(row.join(','));
+        });
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SK_Line_Items_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    // Init
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    document.getElementById('photoInput').addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.rawDataUrl = r.result; applyFilter(state.filterMode); };
+      r.readAsDataURL(f);
+    });
+    document.querySelectorAll('#filterSeg button').forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter)));
+    document.getElementById('aiExtractBtn').addEventListener('click', runGeminiOcr);
+    document.getElementById('addRowBtn').addEventListener('click', () => addItemRow());
+    document.getElementById('calcTotalBtn').addEventListener('click', () => {
+      const items = getItemsFromTable();
+      const sum = items.reduce((s, x) => s + x.amount, 0);
+      document.getElementById('fTotal').value = sum.toFixed(2);
+    });
+    document.getElementById('clearFormBtn').addEventListener('click', () => {
+      state.editingId = null; state.rawDataUrl = ''; state.filteredDataUrl = '';
+      ['fSupplier','fInvoiceNo','fDate','fPoNo'].forEach(id => document.getElementById(id).value = '');
+      ['fDiscount','fVat','fTotal'].forEach(id => document.getElementById(id).value = '0');
+      document.getElementById('scanPreview').style.display = 'none';
+      document.getElementById('scanPlaceholder').style.display = 'block';
+      document.getElementById('itemsBody').innerHTML = '';
+      addItemRow();
+    });
+    document.getElementById('saveBillBtn').addEventListener('click', saveBill);
+    document.getElementById('syncBtn').addEventListener('click', syncQueue);
+    document.getElementById('pullSheetBtn').addEventListener('click', pullFromSheet);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('searchInput').addEventListener('input', renderHistory);
+    document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+    document.getElementById('sApiUrl').value = state.settings.apiUrl || DEFAULTS.apiUrl;
+    document.getElementById('sSheetId').value = state.settings.sheetId || DEFAULTS.sheetId;
+    document.getElementById('sGeminiKey').value = state.settings.geminiKey || '';
+    document.getElementById('sUploadScan').checked = state.settings.uploadScan !== false;
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.settings = {
+        apiUrl: document.getElementById('sApiUrl').value.trim() || DEFAULTS.apiUrl,
+        sheetId: document.getElementById('sSheetId').value.trim() || DEFAULTS.sheetId,
+        geminiKey: document.getElementById('sGeminiKey').value.trim(),
+        uploadScan: document.getElementById('sUploadScan').checked
+      };
+      saveJson(STORE.settings, state.settings);
+      updateSheetLink();
+      toast('Settings saved.');
+    });
+
+    document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
+    addItemRow();
+    updateSheetLink();
+    renderKpis();
+    renderHistory();
+    window.addEventListener('online', () => { renderKpis(); if (state.queue.length) syncQueue(); });
+    window.addEventListener('offline', renderKpis);
+  </script>
 </body>
 </html>
