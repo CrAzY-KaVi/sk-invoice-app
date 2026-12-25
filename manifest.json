@@ -5,11 +5,11 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1120'/%3E%3Crect x='96' y='76' width='320' height='360' rx='36' fill='%23111827' stroke='%2338bdf8' stroke-width='16'/%3E%3Cpath d='M156 176h200M156 244h200M156 312h124' stroke='%23e2e8f0' stroke-width='24' stroke-linecap='round'/%3E%3Ccircle cx='356' cy='348' r='56' fill='%2316a34a'/%3E%3Cpath d='M332 348l17 17 35-35' fill='none' stroke='%23fff' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1220'/%3E%3Crect x='96' y='76' width='320' height='360' rx='36' fill='%23111827' stroke='%2338bdf8' stroke-width='16'/%3E%3Cpath d='M156 176h200M156 244h200M156 312h124' stroke='%23e2e8f0' stroke-width='24' stroke-linecap='round'/%3E%3Ccircle cx='356' cy='348' r='56' fill='%2316a34a'/%3E%3Cpath d='M332 348l17 17 35-35' fill='none' stroke='%23fff' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
