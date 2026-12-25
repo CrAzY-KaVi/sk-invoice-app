@@ -43,7 +43,6 @@
 
     .app { max-width: 880px; margin: 0 auto; padding: 14px; }
 
-    /* Top Header */
     .hdr {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 14px; border-radius: var(--radius);
@@ -82,7 +81,6 @@
     .view.active { display: block; }
     @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* KPI Card */
     .kpi {
       background: linear-gradient(145deg, #13223b 0%, #0f1a2e 100%);
       border: 1px solid var(--line-strong);
@@ -98,7 +96,6 @@
     .kcell .k { font-size: 10px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.4px; }
     .kcell .v { font-size: 14px; font-weight: 700; color: var(--txt); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Scan Dropzone */
     .scan-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
       padding: 24px 16px; border-radius: 18px; cursor: pointer; margin-bottom: 12px;
@@ -172,7 +169,6 @@
     }
     .ntab.active { color: var(--amber); }
 
-    /* Modal Sheet */
     .modal {
       position: fixed; inset: 0; z-index: 70; display: none;
       background: rgba(2, 6, 15, 0.8); backdrop-filter: blur(4px);
@@ -194,7 +190,7 @@
       height: 148px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px;
     }
     .viewer img { max-width: 100%; max-height: 138px; object-fit: contain; transition: transform .15s, filter .15s; }
-    .viewer img.scan-bw { filter: grayscale(1) contrast(1.55) brightness(1.08); }
+    .viewer img.scan-bw, .thumb.scan-bw { filter: grayscale(1) contrast(1.55) brightness(1.08); }
     .viewer img.scan-hi { filter: contrast(1.35) saturate(1.1); }
     .vtools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
 
@@ -405,14 +401,14 @@
 </div>
 
 <script>
-const K_CFG = 'sk_inv_cfg_v4';
-const K_DB  = 'sk_inv_db_v4';
-const K_Q   = 'sk_inv_q_v4';
+const K_CFG = 'sk_inv_cfg_v5';
+const K_DB  = 'sk_inv_db_v5';
+const K_Q   = 'sk_inv_q_v5';
 const DEFAULT_CFG = {
   apiKey: '',
   modelPref: 'auto',
   detectedModel: '',
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbxx-aQqE5vSM5l1v95BV8ibgsvVPHVxWToh-I5FEb_UQncQVq_fd7MP_SvTvh5RlqAD/exec',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbzUF0d51yHtXTurrkyt6sur-ocBKHxbTgWFagzF_o_fiThY3WFz_3iFAq76fl9Bi4hF/exec',
   sendPhoto: true
 };
 let curImg = '', curMime = 'image/jpeg', editId = null, delTargetId = null, rot = 0, scanMode = 'bw', activeFilter = 'all';
@@ -656,16 +652,32 @@ function autoCalc() {
   document.getElementById('fTotalPrice').value = (amt - disc + vat).toFixed(2);
 }
 
+async function postToSheet(sheetUrl, payload) {
+  const r = await fetch(sheetUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const txt = await r.text();
+  try {
+    const j = JSON.parse(txt);
+    if (j && j.ok === false) throw new Error(j.error || 'Apps Script error');
+  } catch (e) {
+    if (e instanceof SyntaxError) throw new Error('Invalid JSON response');
+    throw e;
+  }
+}
+
 async function enqueueOrSend(payload) {
   const { sheetUrl } = getCfg();
   if (!sheetUrl) return setStatus('Saved locally.');
   try {
-    const r = await fetch(sheetUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    await postToSheet(sheetUrl, payload);
     setStatus('Saved & synced to Google Sheet.');
-  } catch (_) {
+  } catch (err) {
     const q = getQ(); q.push(payload); setQ(q);
-    setStatus('Saved locally — queued for sync.');
+    setStatus('Queued for sync: ' + err.message);
   }
 }
 
@@ -674,14 +686,13 @@ async function flushQueue() {
   if (!sheetUrl) return setStatus('Set Sheet URL in Settings.');
   const q = getQ(); if (!q.length) return setStatus('All bills synced.');
   const rem = [];
+  let lastErr = '';
   for (const item of q) {
-    try {
-      const r = await fetch(sheetUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(item) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-    } catch (_) { rem.push(item); }
+    try { await postToSheet(sheetUrl, item); }
+    catch (err) { rem.push(item); lastErr = err.message; }
   }
   setQ(rem);
-  setStatus(rem.length ? `Remaining in queue: ${rem.length}` : 'All bills synced.');
+  setStatus(rem.length ? `Remaining in queue: ${rem.length} (${lastErr})` : 'All bills synced.');
 }
 
 async function saveInvoice() {
