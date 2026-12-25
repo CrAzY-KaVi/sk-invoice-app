@@ -242,6 +242,12 @@
     }
     .bill-row:active { border-color: var(--brand-hi); transform: scale(0.992); }
     .thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #070d19; flex-shrink: 0; border: 1px solid var(--line); cursor: pointer; }
+    .cloud-thumb {
+      width: 54px; height: 54px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7dd3fc; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; gap: 2px;
+    }
     .binfo { flex: 1; min-width: 0; }
     .binfo .t { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .binfo .m { font-size: 11px; color: var(--mut); margin-top: 2px; }
@@ -329,7 +335,6 @@
       max-height: 160px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
     }
 
-    /* Keep Splash Light & Crisp */
     .splash {
       position: fixed; inset: 0; z-index: 120;
       display: flex; align-items: center; justify-content: center;
@@ -512,7 +517,7 @@
           <input id="sheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
-          <input id="sendPhoto" type="checkbox" style="width:auto;" checked /> Upload bill scan to Google Drive
+          <input id="sendPhoto" type="checkbox" style="width:auto;" checked /> Upload bill scan to Drive & auto-clean phone photo after sync
         </label>
         <button class="btn ok" onclick="saveCfg()">Save Settings</button>
       </div>
@@ -642,9 +647,7 @@ const diagEntries = [];
 const getCfg = () => ({ ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(K_CFG) || '{}') });
 const setCfg = c => localStorage.setItem(K_CFG, JSON.stringify(c));
 const getDb  = () => JSON.parse(localStorage.getItem(K_DB) || '[]');
-const setDb  = d => localStorage.setItem(K_DB, JSON.stringify(d));
 const getQ   = () => JSON.parse(localStorage.getItem(K_Q) || '[]');
-const setQ   = q => { localStorage.setItem(K_Q, JSON.stringify(q)); updateQueueBadge(); };
 const getMeta = () => JSON.parse(localStorage.getItem(K_META) || '{"lastSync":""}');
 const setMeta = m => localStorage.setItem(K_META, JSON.stringify(m));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -676,12 +679,47 @@ function setStatus(msg, type = 'info', code = 'OK', where = 'app') {
   badge.textContent = code;
 }
 
+function setDb(d) {
+  try {
+    localStorage.setItem(K_DB, JSON.stringify(d));
+  } catch (e) {
+    const slim = d.map(x => ({ ...x, photoDataUrl: '' }));
+    try {
+      localStorage.setItem(K_DB, JSON.stringify(slim));
+      setStatus('Storage full — trimmed local photos to keep bills.', 'err', 'E-Q-02', 'setDb');
+    } catch (_) {
+      setStatus('Storage quota exceeded.', 'err', 'E-Q-04', 'setDb');
+    }
+  }
+}
+
+function setQ(q) {
+  try {
+    localStorage.setItem(K_Q, JSON.stringify(q));
+  } catch (e) {
+    const slimQ = q.map(x => ({
+      ...x,
+      bill: x.bill ? { ...x.bill, photoBase64: '' } : x.bill
+    }));
+    try {
+      localStorage.setItem(K_Q, JSON.stringify(slimQ));
+      setStatus('Queue photo trimmed to fit storage; bill kept.', 'err', 'E-Q-03', 'setQ');
+    } catch (_) {
+      localStorage.setItem(K_Q, '[]');
+      setStatus('Queue reset due to full storage.', 'err', 'E-Q-04', 'setQ');
+    }
+  }
+  updateQueueBadge();
+}
+
 window.addEventListener('error', ev => {
   setStatus(`${ev.message || 'Script error'} (line ${ev.lineno || '?'})`, 'err', 'E-JS-01', 'window.onerror');
 });
 window.addEventListener('unhandledrejection', ev => {
-  const reason = ev.reason?.message || String(ev.reason || 'Promise rejected');
-  setStatus(reason, 'err', 'E-JS-02', 'promise');
+  const r = ev.reason;
+  const msg = (r && (r.message || r.error?.message)) || String(r || 'Promise rejected');
+  if (/aborted|The user aborted a request/i.test(msg)) return;
+  setStatus(msg, 'err', 'E-JS-02', 'promise');
 });
 
 function switchTab(name) {
@@ -758,7 +796,7 @@ function normalizeDate(v) {
   return `${yr}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
 }
 
-async function compressAndScanImage(file, mode = 'orig', maxDim = 1400, quality = 0.85) {
+async function compressAndScanImage(file, mode = 'orig', maxDim = 1100, quality = 0.76) {
   const rawUrl = await new Promise((res, rej) => {
     const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('File read failed')); r.readAsDataURL(file);
   });
@@ -811,18 +849,23 @@ async function onFilePick(input) {
 async function detectModels(showMsg = false) {
   const apiKey = document.getElementById('apiKey').value.trim() || getCfg().apiKey;
   if (!apiKey) { if (showMsg) setStatus('Enter API Key first.', 'err', 'E-CFG-02', 'detectModels'); return []; }
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-  const j = await r.json();
-  if (!r.ok) {
-    const msg = j.error?.message || 'ListModels failed';
-    if (showMsg) setStatus(msg, 'err', 'E-AI-02', 'detectModels');
-    throw new Error(msg);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const j = await r.json();
+    if (!r.ok) {
+      const msg = j.error?.message || `ListModels HTTP ${r.status}`;
+      if (showMsg) setStatus(msg, 'err', 'E-AI-02', 'detectModels');
+      return [];
+    }
+    const models = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
+    const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) || models[0] || '';
+    const cfg = getCfg(); cfg.apiKey = apiKey; cfg.detectedModel = preferred; setCfg(cfg); updateModelKpi();
+    if (showMsg) setStatus('Detected model: ' + (preferred || 'none'), 'ok', 'AI-OK', 'detectModels');
+    return models;
+  } catch (e) {
+    if (showMsg) setStatus('Model check failed: ' + (e.message || e), 'err', 'E-AI-02', 'detectModels');
+    return [];
   }
-  const models = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
-  const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) || models[0] || '';
-  const cfg = getCfg(); cfg.apiKey = apiKey; cfg.detectedModel = preferred; setCfg(cfg); updateModelKpi();
-  if (showMsg) setStatus('Detected model: ' + (preferred || 'none'), 'ok', 'AI-OK', 'detectModels');
-  return models;
 }
 
 async function callGeminiModel(apiKey, model, dataUrl, mimeType) {
@@ -1018,32 +1061,64 @@ async function postToSheet(sheetUrl, payload) {
   }
 }
 
+function markDriveSynced(billId) {
+  if (!billId) return;
+  const db = getDb();
+  const idx = db.findIndex(x => x.id === billId);
+  if (idx >= 0) {
+    db[idx].photoDataUrl = '';
+    db[idx].driveSynced = true;
+    setDb(db);
+    renderList();
+  }
+}
+
 async function enqueueOrSend(payload) {
   const { sheetUrl } = getCfg();
-  if (!sheetUrl) return setStatus('Saved locally (Sheet URL missing).', 'info', 'LOCAL', 'enqueueOrSend');
+  if (!sheetUrl) {
+    setStatus('Saved locally (Sheet URL missing).', 'info', 'LOCAL', 'enqueueOrSend');
+    return false;
+  }
   try {
     await postToSheet(sheetUrl, payload);
-    setMeta({ lastSync: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
-    setStatus('Saved & synced to Google Sheet.', 'ok', 'SYNC', 'postToSheet');
+    setMeta({ lastSync: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    setStatus('Saved & synced to Google Sheet/Drive.', 'ok', 'SYNC', 'postToSheet');
+    return true;
   } catch (err) {
-    const q = getQ(); q.push(payload); setQ(q);
+    const q = getQ();
+    q.push(payload);
+    setQ(q);
     setStatus('Queued for sync: ' + err.message, 'err', 'E-SH-02', 'postToSheet');
+    return false;
   }
 }
 
 async function flushQueue() {
-  const { sheetUrl } = getCfg();
+  const { sheetUrl, sendPhoto } = getCfg();
   if (!sheetUrl) return setStatus('Set Sheet URL in Settings.', 'err', 'E-CFG-01', 'flushQueue');
-  const q = getQ(); if (!q.length) return setStatus('All bills synced.', 'ok', 'SYNC', 'flushQueue');
+  const q = getQ();
+  if (!q.length) return setStatus('All bills synced.', 'ok', 'SYNC', 'flushQueue');
   const rem = [];
   let lastErr = '';
   for (const item of q) {
-    try { await postToSheet(sheetUrl, item); }
-    catch (err) { rem.push(item); lastErr = err.message; }
+    try {
+      await postToSheet(sheetUrl, item);
+      if (item.action === 'upsert' && sendPhoto && item.bill?.id) {
+        markDriveSynced(item.bill.id);
+      }
+    } catch (err) {
+      rem.push(item);
+      lastErr = err.message;
+    }
   }
   setQ(rem);
-  if (!rem.length) setMeta({ lastSync: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
-  setStatus(rem.length ? `Remaining in queue: ${rem.length} (${lastErr})` : 'All bills synced.', rem.length ? 'err' : 'ok', rem.length ? 'E-SH-02' : 'SYNC', 'flushQueue');
+  if (!rem.length) setMeta({ lastSync: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+  setStatus(
+    rem.length ? `Remaining in queue: ${rem.length} (${lastErr})` : 'All bills synced & local photos cleaned.',
+    rem.length ? 'err' : 'ok',
+    rem.length ? 'E-SH-02' : 'SYNC',
+    'flushQueue'
+  );
 }
 
 async function saveInvoice() {
@@ -1067,7 +1142,9 @@ async function saveInvoice() {
     totalDiscount: parseFloat(document.getElementById('fTotalDisc').value) || 0,
     totalVat: parseFloat(document.getElementById('fTotalVat').value) || 0,
     totalPrice: parseFloat(document.getElementById('fTotalPrice').value) || 0,
-    photoDataUrl: curImg, photoMimeType: curMime
+    photoDataUrl: curImg,
+    photoMimeType: curMime,
+    driveSynced: false
   };
 
   const db = getDb();
@@ -1076,7 +1153,7 @@ async function saveInvoice() {
   setDb(db); renderList(); closePopup();
 
   const { sendPhoto } = getCfg();
-  await enqueueOrSend({
+  const synced = await enqueueOrSend({
     action: 'upsert',
     bill: {
       id: rec.id, supplier: rec.supplier, invoiceNo: rec.invoiceNo,
@@ -1087,6 +1164,10 @@ async function saveInvoice() {
       items: rec.items
     }
   });
+
+  if (synced && sendPhoto && rec.photoDataUrl) {
+    markDriveSynced(rec.id);
+  }
 }
 
 function editRec(id) {
@@ -1145,7 +1226,7 @@ function renderList() {
   const today = new Date().toISOString().slice(0,10);
   const ym = today.slice(0, 7);
   const todayCnt = db.filter(r => (r.savedAt || r.date) === today).length;
-  const photoCnt = db.filter(r => !!r.photoDataUrl).length;
+  const photoCnt = db.filter(r => !!(r.photoDataUrl || r.driveSynced)).length;
 
   document.getElementById('kCount').textContent = db.length;
   document.getElementById('kToday').textContent = todayCnt;
@@ -1157,25 +1238,32 @@ function renderList() {
     const dt = r.date || r.savedAt || '';
     if (activeFilter === 'today' && (r.savedAt || r.date) !== today) return false;
     if (activeFilter === 'month' && !dt.startsWith(ym)) return false;
-    if (activeFilter === 'photo' && !r.photoDataUrl) return false;
+    if (activeFilter === 'photo' && !(r.photoDataUrl || r.driveSynced)) return false;
     return !q || JSON.stringify(r).toLowerCase().includes(q);
   });
   document.getElementById('histCount').textContent = `${rows.length} bills`;
 
-  document.getElementById('list').innerHTML = rows.length ? rows.map(r => `
-    <div class="bill-row">
-      ${r.photoDataUrl ? `<img class="thumb" src="${r.photoDataUrl}" onclick="openZoom('${r.id}')" />` : `<div class="thumb" style="display:grid;place-items:center;font-size:18px;">⎙</div>`}
-      <div class="binfo">
-        <div class="t">${esc(r.supplier || 'Unknown Supplier')}</div>
-        <div class="m">Inv: ${esc(r.invoiceNo || '-')} · PO: ${esc(r.poNo || '-')} · ${esc(r.date || '')} · ${(r.items||[]).length} items</div>
-        <div class="p">Rs. ${(+r.totalPrice || 0).toLocaleString('en-LK', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+  document.getElementById('list').innerHTML = rows.length ? rows.map(r => {
+    const thumb = r.photoDataUrl
+      ? `<img class="thumb" src="${r.photoDataUrl}" onclick="openZoom('${r.id}')" />`
+      : (r.driveSynced
+          ? `<div class="cloud-thumb" title="Saved on Drive"><span>☁</span><span>Drive</span></div>`
+          : `<div class="thumb" style="display:grid;place-items:center;font-size:18px;">⎙</div>`);
+    return `
+      <div class="bill-row">
+        ${thumb}
+        <div class="binfo">
+          <div class="t">${esc(r.supplier || 'Unknown Supplier')}</div>
+          <div class="m">Inv: ${esc(r.invoiceNo || '-')} · PO: ${esc(r.poNo || '-')} · ${esc(r.date || '')} · ${(r.items||[]).length} items</div>
+          <div class="p">Rs. ${(+r.totalPrice || 0).toLocaleString('en-LK', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+        </div>
+        <div class="bacts">
+          <button class="btn sec sm" onclick="editRec('${r.id}')">Edit</button>
+          <button class="btn danger sm" onclick="askDelete('${r.id}')">Delete</button>
+        </div>
       </div>
-      <div class="bacts">
-        <button class="btn sec sm" onclick="editRec('${r.id}')">Edit</button>
-        <button class="btn danger sm" onclick="askDelete('${r.id}')">Delete</button>
-      </div>
-    </div>
-  `).join('') : '<div class="empty">Saved bills තවම නැහැ.</div>';
+    `;
+  }).join('') : '<div class="empty">Saved bills තවම නැහැ.</div>';
 }
 
 const cfg = getCfg(); setCfg(cfg);
