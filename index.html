@@ -507,9 +507,10 @@
         <label class="fld">AI Model
           <select id="modelSelect">
             <option value="auto">Auto-Detect Model</option>
-            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
           </select>
         </label>
         <button class="btn sec sm" onclick="detectModels(true)">Detect Available Model</button>
@@ -637,14 +638,20 @@ const SHEET_ID = '1-zYJEN_UpSKLj3MeZ_EFWKoQsFxAavvOMjmCqR1Whbo';
 const DEFAULT_CFG = {
   apiKey: '',
   modelPref: 'auto',
-  detectedModel: '',
+  detectedModel: 'gemini-3.5-flash-lite',
   sheetUrl: 'https://script.google.com/macros/s/AKfycbzh-cw9U1vpQuF7rajRGADKawRG7CuWlRDXruiRYY6yj0AaXR_A8_d4oxlOnTRtSFVx/exec',
   sendPhoto: true
 };
 let curImg = '', curMime = 'image/jpeg', editId = null, delTargetId = null, rot = 0, scanMode = 'orig', activeFilter = 'all';
 const diagEntries = [];
 
-const getCfg = () => ({ ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(K_CFG) || '{}') });
+const sanitizeModel = m => (!m || /2\.5-flash/i.test(m)) ? '' : m;
+function getCfg() {
+  const raw = { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(K_CFG) || '{}') };
+  raw.modelPref = sanitizeModel(raw.modelPref) || 'auto';
+  raw.detectedModel = sanitizeModel(raw.detectedModel) || 'gemini-3.5-flash-lite';
+  return raw;
+}
 const setCfg = c => localStorage.setItem(K_CFG, JSON.stringify(c));
 const getDb  = () => JSON.parse(localStorage.getItem(K_DB) || '[]');
 const getQ   = () => JSON.parse(localStorage.getItem(K_Q) || '[]');
@@ -761,7 +768,7 @@ function showSyncDetails() {
 }
 function updateModelKpi() {
   const c = getCfg();
-  document.getElementById('kModel').textContent = c.modelPref === 'auto' ? (c.detectedModel || 'auto') : c.modelPref;
+  document.getElementById('kModel').textContent = c.modelPref === 'auto' ? (c.detectedModel || 'gemini-3.5-flash-lite') : c.modelPref;
 }
 function saveCfg() {
   const prev = getCfg();
@@ -769,10 +776,11 @@ function saveCfg() {
   if (sheetUrl && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(sheetUrl)) {
     return setStatus('Apps Script URL එක /exec වලින් අවසන් විය යුතුයි.', 'err', 'E-CFG-01', 'saveCfg');
   }
+  const modelPref = sanitizeModel(document.getElementById('modelSelect').value) || 'auto';
   setCfg({
     apiKey: document.getElementById('apiKey').value.trim(),
-    modelPref: document.getElementById('modelSelect').value,
-    detectedModel: prev.detectedModel || '',
+    modelPref,
+    detectedModel: modelPref !== 'auto' ? modelPref : (prev.detectedModel || 'gemini-3.5-flash-lite'),
     sheetUrl,
     sendPhoto: document.getElementById('sendPhoto').checked
   });
@@ -857,10 +865,20 @@ async function detectModels(showMsg = false) {
       if (showMsg) setStatus(msg, 'err', 'E-AI-02', 'detectModels');
       return [];
     }
-    const models = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
-    const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) || models[0] || '';
-    const cfg = getCfg(); cfg.apiKey = apiKey; cfg.detectedModel = preferred; setCfg(cfg); updateModelKpi();
-    if (showMsg) setStatus('Detected model: ' + (preferred || 'none'), 'ok', 'AI-OK', 'detectModels');
+    const models = (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => m.name.replace(/^models\//, ''))
+      .filter(n => !/2\.5-flash/i.test(n));
+    const preferred =
+      models.find(n => /3\.5-flash-lite/i.test(n)) ||
+      models.find(n => /flash/i.test(n) && !/image|tts|audio/i.test(n)) ||
+      models[0] || 'gemini-3.5-flash-lite';
+    const cfg = getCfg();
+    cfg.apiKey = apiKey;
+    cfg.detectedModel = preferred;
+    setCfg(cfg);
+    updateModelKpi();
+    if (showMsg) setStatus('Detected model: ' + preferred, 'ok', 'AI-OK', 'detectModels');
     return models;
   } catch (e) {
     if (showMsg) setStatus('Model check failed: ' + (e.message || e), 'err', 'E-AI-02', 'detectModels');
@@ -872,13 +890,21 @@ async function callGeminiModel(apiKey, model, dataUrl, mimeType) {
   const base64 = dataUrl.split(',')[1];
   const prompt = `Extract ONLY these invoice fields as JSON:
 {"supplier":"","invoiceNo":"","date":"YYYY-MM-DD","poNo":"","items":[{"name":"","qty":1,"unitPrice":0,"amount":0,"discount":0,"vat":0}],"totalDiscount":0,"totalVat":0,"totalPrice":0}`;
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-    })
-  });
+  const is35Lite = /3\.5-flash-lite/i.test(model);
+  const body = {
+    contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }] }],
+    generationConfig: is35Lite
+      ? { responseMimeType: 'application/json' }
+      : { responseMimeType: 'application/json', temperature: 0.1 }
+  };
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }
+  );
   const j = await r.json();
   if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
   const parsed = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
@@ -900,13 +926,18 @@ async function readWithGemini(apiKey, dataUrl, mimeType) {
   const candidates = [...new Set([
     ...(cfg.modelPref && cfg.modelPref !== 'auto' ? [cfg.modelPref] : []),
     ...(cfg.detectedModel ? [cfg.detectedModel] : []),
-    'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'
-  ])];
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemini-3-flash-preview'
+  ].map(sanitizeModel).filter(Boolean))];
   let lastErr = null;
   for (const m of candidates) {
     try {
       const res = await callGeminiModel(apiKey, m, dataUrl, mimeType);
-      cfg.detectedModel = m; setCfg(cfg); updateModelKpi();
+      cfg.detectedModel = m;
+      setCfg(cfg);
+      updateModelKpi();
       return res;
     } catch (e) { lastErr = e; }
   }
