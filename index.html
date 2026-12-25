@@ -242,6 +242,51 @@
     .del-box p { margin: 0 0 14px; font-size: 12px; color: var(--mut); }
     .del-actions { display: flex; flex-direction: column; gap: 8px; }
 
+    /* Advance Splash Screen */
+    .splash {
+      position: fixed; inset: 0; z-index: 120;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(600px 340px at 50% 35%, rgba(56, 189, 248, 0.22), transparent 65%),
+        radial-gradient(480px 300px at 50% 70%, rgba(229, 169, 60, 0.14), transparent 65%),
+        #070c17;
+      transition: opacity .45s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s;
+    }
+    .splash.hide { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
+    .splash-core {
+      position: relative; width: 230px; padding: 24px 18px; border-radius: 26px;
+      background: rgba(17, 27, 46, 0.72); border: 1px solid rgba(148, 163, 184, 0.22);
+      backdrop-filter: blur(16px); text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: splashPop .5s cubic-bezier(.2,.9,.25,1) both;
+    }
+    .splash-ring {
+      position: relative; width: 88px; height: 88px; margin: 0 auto 14px;
+      border-radius: 24px; padding: 8px; background: #fff;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 0 32px rgba(56, 189, 248, 0.28);
+    }
+    .splash-ring::after {
+      content: ""; position: absolute; inset: -120% -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.75) 50%, transparent 65%);
+      animation: logoSweep 1.25s ease-in-out infinite;
+    }
+    .splash-ring img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 1; }
+    .splash-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; color: #f8fafc; }
+    .splash-sub { font-size: 11px; color: var(--amber); font-weight: 600; margin-top: 3px; letter-spacing: 0.4px; }
+    .splash-bar {
+      width: 100%; height: 4px; border-radius: 999px; overflow: hidden;
+      background: rgba(148, 163, 184, 0.18); margin-top: 16px;
+    }
+    .splash-bar > i {
+      display: block; height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-hi), var(--amber));
+      animation: loadFill 1.05s cubic-bezier(.22,.8,.36,1) forwards;
+    }
+    @keyframes splashPop { from { opacity: 0; transform: translateY(14px) scale(0.94); } to { opacity: 1; transform: none; } }
+    @keyframes logoSweep { 0% { transform: translateX(-60%); } 100% { transform: translateX(80%); } }
+    @keyframes loadFill { 0% { width: 0%; } 65% { width: 78%; } 100% { width: 100%; } }
+
     .scan-overlay { position: fixed; inset: 0; background: rgba(2,6,15,.9); display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px; }
     .scan-overlay.show { display: flex; }
     .scan-card { width: 100%; max-width: 320px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px; text-align: center; }
@@ -259,6 +304,17 @@
   </style>
 </head>
 <body>
+<div class="splash" id="splash">
+  <div class="splash-core">
+    <div class="splash-ring">
+      <img src="./logo.png" alt="SENARATH" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=&quot;color:#0b1220;font-weight:900;font-size:16px;&quot;>SK</span>';" />
+    </div>
+    <div class="splash-title">Bill management</div>
+    <div class="splash-sub">SENARATH · Storekeeper AI</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+</div>
+
 <div class="app">
   <div class="hdr">
     <div class="brand">
@@ -869,6 +925,15 @@ document.getElementById('sheetUrl').value = cfg.sheetUrl || '';
 document.getElementById('sendPhoto').checked = cfg.sendPhoto !== false;
 document.getElementById('sheetBtn').href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 updateModelKpi(); updateQueueBadge(); renderList();
+
+(function initSplash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  const done = () => el.classList.add('hide');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  setTimeout(done, 1150);
+  el.addEventListener('click', done);
+})();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
