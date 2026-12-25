@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sk-invoice-app-v21';
+const CACHE_NAME = 'sk-invoice-app-v22';
 const ASSETS = [
   './',
   './index.html',
